@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/images/:path*", "destination": "/nutrisnapp/images/:path*" },
     { "source": "/", "destination": "/nutrisnapp/NutriSnapp-2.html" }
   ]
 }
