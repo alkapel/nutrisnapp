@@ -386,6 +386,93 @@
         .ring-track { fill: none; stroke: var(--bg-subtle); }
         .ring-fill  { fill: none; stroke: var(--green); stroke-linecap: round; transition: stroke-dashoffset .7s cubic-bezier(.4,0,.2,1); }
 
+        /* ── PROGRESS DAY PILLS ── */
+        .day-pill {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+            background: var(--bg-card2);
+            opacity: 0;
+            transform: scale(.4);
+            animation: pillPopIn .45s cubic-bezier(.34,1.56,.64,1) forwards;
+        }
+        .day-pill.done {
+            border: none;
+            background: linear-gradient(140deg, #4be07c 0%, #34c759 55%, #1f9c45 100%);
+            box-shadow: 0 3px 10px rgba(52,199,89,.45), inset 0 1px 0 rgba(255,255,255,.35);
+        }
+        .day-pill.today-pending {
+            border: 2px solid var(--amber);
+            animation: pillPopIn .45s cubic-bezier(.34,1.56,.64,1) forwards, todayPulse 1.6s ease-in-out infinite;
+        }
+        @keyframes pillPopIn {
+            0%   { opacity: 0; transform: scale(.4) rotate(-8deg); }
+            70%  { opacity: 1; transform: scale(1.12) rotate(3deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        @keyframes todayPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255,159,10,.5); }
+            50%      { box-shadow: 0 0 0 5px rgba(255,159,10,0); }
+        }
+        .day-pill .check-pop { animation: checkBounce .4s cubic-bezier(.34,1.56,.64,1) .25s backwards; }
+        @keyframes checkBounce {
+            0%   { transform: scale(0); }
+            70%  { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        /* ── ACHIEVEMENT BADGES (horizontal chips) ── */
+        .achievement-chip {
+            flex-shrink: 0;
+            width: 64px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            opacity: 0;
+            transform: translateY(8px);
+            animation: chipFadeIn .4s ease forwards;
+        }
+        .achievement-chip .chip-icon {
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .achievement-chip.unlocked .chip-icon {
+            background: linear-gradient(140deg, #4be07c 0%, #34c759 55%, #1f9c45 100%);
+            box-shadow: 0 4px 12px rgba(52,199,89,.4), inset 0 1px 0 rgba(255,255,255,.35);
+        }
+        .achievement-chip.locked .chip-icon {
+            background: var(--bg-subtle);
+            opacity: .55;
+        }
+        .achievement-chip.unlocked .chip-icon::after {
+            content: "";
+            position: absolute; top: -50%; left: -150%;
+            width: 60%; height: 200%;
+            background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%);
+            animation: chipShine 2.6s ease-in-out infinite;
+        }
+        @keyframes chipShine {
+            0%   { transform: translateX(0) rotate(20deg); }
+            100% { transform: translateX(260%) rotate(20deg); }
+        }
+        @keyframes chipFadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .achievement-chip .chip-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.2;
+        }
+
         /* ── PREMIUM PILL ── */
         .premium-pill {
             background: rgba(255,159,10,.1);
@@ -630,14 +717,25 @@
                         </div>
                     </header>
 
-                    <article class="card overflow-hidden">
+                    <article class="card overflow-hidden" style="position:relative;">
+                        <!-- ambient glow behind the ring -->
+                        <div style="position:absolute;top:-30px;left:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle, rgba(255,159,10,.35) 0%, transparent 70%);pointer-events:none;filter:blur(8px);"></div>
+
                         <!-- Streak ring header -->
-                        <div class="p-5 flex items-center justify-between gap-4" style="background:var(--bg-card);">
+                        <div class="p-5 flex items-center justify-between gap-4" style="background:var(--bg-card);position:relative;">
                             <div class="flex items-center gap-4">
-                                <svg width="64" height="64" viewBox="0 0 64 64">
+                                <svg width="64" height="64" viewBox="0 0 64 64" style="filter:drop-shadow(0 0 6px rgba(255,159,10,.5));">
+                                    <defs>
+                                        <linearGradient id="ringFlameGrad" x1="0" y1="1" x2="1" y2="0">
+                                            <stop offset="0%" stop-color="#ff3b30"/>
+                                            <stop offset="50%" stop-color="#ff9f0a"/>
+                                            <stop offset="100%" stop-color="#ffd60a"/>
+                                        </linearGradient>
+                                    </defs>
                                     <circle class="ring-track" cx="32" cy="32" r="26" stroke-width="6"/>
                                     <circle id="ui-ring-fill" class="ring-fill" cx="32" cy="32" r="26" stroke-width="6"
                                         stroke-dasharray="163.4" stroke-dashoffset="163.4"
+                                        stroke="url(#ringFlameGrad)"
                                         transform="rotate(-90 32 32)"/>
                                     <text x="32" y="32" text-anchor="middle" dominant-baseline="middle"
                                         style="font-size:18px;font-weight:700;fill:var(--text-primary);" id="ui-streak-days-count">0</text>
@@ -650,30 +748,25 @@
                             <div class="text-right shrink-0">
                                 <span style="font-size:12px;font-weight:600;color:var(--text-tertiary);" id="ui-streak-multiplier">Level 1</span>
                                 <div class="flex items-center gap-1 mt-1 justify-end">
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5a2 2 0 0 0 0 4h1.5"/><path d="M16 5h3a2 2 0 0 1 0 4h-1.5"/><path d="M10 14v3"/><path d="M14 14v3"/><path d="M8 21h8"/><path d="M9 21c0-2 1.3-3 3-3s3 1 3 3"/></svg>
-                                    <span style="font-size:12px;font-weight:600;color:var(--text-secondary);" id="ui-achievement-count">0/7</span>
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="url(#ringFlameGrad)" stroke="none" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5a2 2 0 0 0 0 4h1.5"/><path d="M16 5h3a2 2 0 0 1 0 4h-1.5"/><path d="M10 14v3"/><path d="M14 14v3"/><path d="M8 21h8"/><path d="M9 21c0-2 1.3-3 3-3s3 1 3 3"/></svg>
+                                    <span style="font-size:12px;font-weight:600;color:var(--text-secondary);" id="ui-achievement-count">0/9</span>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="space-y-px" style="border-top:1px solid var(--border);">
-                            <details open>
-                                <summary class="cursor-pointer px-5 py-3.5 flex items-center justify-between gap-3" style="background:var(--bg-card);">
-                                    <span style="font-size:14px;font-weight:600;color:var(--text-primary);">Progress</span>
-                                    <span style="font-size:12px;color:var(--text-secondary);" id="ui-streak-progress-label">0/7 this cycle</span>
-                                </summary>
-                                <div class="px-5 pb-4" style="background:var(--bg-card);">
-                                    <div id="ui-streak-days" class="grid grid-cols-7 gap-2"></div>
-                                </div>
-                            </details>
+                        <!-- Merged Progress + Achievements — always visible, more color & motion -->
+                        <div style="border-top:1px solid var(--border);background:var(--bg-card);padding:16px 20px 18px;position:relative;overflow:hidden;">
+                            <div class="flex items-center justify-between" style="margin-bottom:10px;">
+                                <span style="font-size:14px;font-weight:700;color:var(--text-primary);">Progress</span>
+                                <span style="font-size:12px;color:var(--text-secondary);" id="ui-streak-progress-label">0/7 this cycle</span>
+                            </div>
+                            <div id="ui-streak-days" class="grid grid-cols-7 gap-2"></div>
 
-                            <details style="border-top:1px solid var(--border);">
-                                <summary class="cursor-pointer px-5 py-3.5 flex items-center justify-between gap-3" style="background:var(--bg-card);">
-                                    <span style="font-size:14px;font-weight:600;color:var(--text-primary);">Achievements</span>
-                                    <span style="font-size:12px;color:var(--text-secondary);" id="ui-achievement-count-secondary">0/7 unlocked</span>
-                                </summary>
-                                <div id="ui-achievements" class="px-5 pb-4 space-y-2" style="background:var(--bg-card);"></div>
-                            </details>
+                            <div class="flex items-center justify-between" style="margin:18px 0 10px;">
+                                <span style="font-size:14px;font-weight:700;color:var(--text-primary);">Achievements</span>
+                                <span style="font-size:12px;color:var(--text-secondary);" id="ui-achievement-count-secondary">0/9 unlocked</span>
+                            </div>
+                            <div id="ui-achievements" style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;" class="no-scrollbar"></div>
                         </div>
                     </article>
 
@@ -1361,7 +1454,9 @@
     <script>
         const MY_SUPABASE_URL = "https://ktzpqzbpjucebgbhqemb.supabase.co";
         const MY_SUPABASE_KEY = "sb_publishable_SwjE6cJIXuI_u02lgiGnLg_YzDy5TQ2";
-        const GEMINI_API_KEY = "AIzaSyAb_VFpBrHtCRgMRFkkOO6A25BRjgtYfV0";
+        // NOTE: The Gemini API key is NOT stored here anymore.
+        // It lives server-side as a Supabase Edge Function secret (gemini-proxy).
+        // See /supabase/functions/gemini-proxy/index.ts
         const GEMINI_MODEL = "gemini-3.5-flash";
         const GEMINI_FALLBACK_MODELS = [GEMINI_MODEL, "gemini-flash-latest", "gemini-2.5-flash"];
         const DAILY_GOAL = 2000;
@@ -1455,7 +1550,7 @@
         }
         const OPEN_FOOD_FACTS_URL = "https://world.openfoodfacts.org/api/v0/product";
         const OPEN_FOOD_FACTS_USER_AGENT = "NutriSnappApp - Web - Version 1.0";
-        const OAUTH_REDIRECT_URL = "http://localhost:3000/NutriSnapp-2.html";
+        const OAUTH_REDIRECT_URL = ""; // empty = auto-detect current URL (works for localhost AND live Vercel URL)
         const PREMIUM_TEST_CODE = "NUTRIPRO";
         const PREMIUM_OVERRIDE_KEY = "nutrisnapp_premium_override";
         // ── ICON SET (replaces all emoji with consistent line-style SVGs) ──────
@@ -1674,7 +1769,39 @@
             return "Fresh Start";
         }
 
+        let lastRenderedCycleProgress = -1;
+
+        function playTickSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.001, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.2);
+            } catch (e) { /* audio unavailable */ }
+        }
+
+        function animateCountUp(el, from, to, duration = 600) {
+            if (!el || from === to) { if (el) el.textContent = to; return; }
+            const start = performance.now();
+            function tick(now) {
+                const progress = Math.min(1, (now - start) / duration);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                el.textContent = Math.round(from + (to - from) * eased);
+                if (progress < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        }
+
         function renderStreak(streakValue = 0) {
+            const previousStreak = currentStreak || 0;
             currentStreak = roundNumber(streakValue);
             const cycleProgress = currentStreak === 0 ? 0 : ((currentStreak - 1) % 7) + 1;
             const unlocked = STREAK_ACHIEVEMENTS.filter((achievement) => currentStreak >= achievement.days);
@@ -1682,12 +1809,18 @@
             const level = Math.max(1, Math.floor(currentStreak / 7) + 1);
 
             setText("ui-streak", `${currentStreak} days`);
-            setText("ui-streak-days-count", currentStreak);
+            animateCountUp($("ui-streak-days-count"), previousStreak, currentStreak);
             setText("ui-streak-title", getStreakTitle(currentStreak));
             setText("ui-streak-multiplier", `Level ${level}`);
             setText("ui-achievement-count", `${unlocked.length}/${STREAK_ACHIEVEMENTS.length}`);
             setText("ui-achievement-count-secondary", `${unlocked.length}/${STREAK_ACHIEVEMENTS.length} unlocked`);
             setText("ui-streak-progress-label", `${cycleProgress}/7 this cycle`);
+
+            // Play a little "tick" the moment a new day pill completes
+            if (lastRenderedCycleProgress !== -1 && cycleProgress > lastRenderedCycleProgress) {
+                playTickSound();
+            }
+            lastRenderedCycleProgress = cycleProgress;
 
             if (nextAchievement) {
                 const daysLeft = nextAchievement.days - currentStreak;
@@ -1696,27 +1829,32 @@
                 setText("ui-streak-next", "All rewards unlocked. Keep the crown.");
             }
 
+            const ring = $("ui-ring-fill");
+            if (ring) {
+                const ringPct = Math.min(1, cycleProgress / 7);
+                ring.style.strokeDashoffset = String(163.4 * (1 - ringPct));
+            }
+
             $("ui-streak-days").innerHTML = Array.from({ length: 7 }, (_item, index) => {
                 const day = index + 1;
                 const active = day <= cycleProgress;
+                const isTodayPending = day === cycleProgress + 1 && currentStreak > 0;
+                const delay = (index * 0.05).toFixed(2);
                 return `
-                    <div style="aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid ${active ? "var(--green)" : "var(--border)"};background:${active ? "var(--green)" : "var(--bg-card2)"};">
-                        <span style="font-size:13px;font-weight:700;color:${active ? "var(--bg-app)" : "var(--text-tertiary)"};">${active ? "✓" : day}</span>
-                        <span style="font-size:8px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:${active ? "var(--bg-app)" : "var(--text-tertiary)"};">${active ? "done" : "day"}</span>
+                    <div class="day-pill ${active ? "done" : ""} ${isTodayPending ? "today-pending" : ""}" style="animation-delay:${delay}s,${delay}s;">
+                        <span class="${active ? "check-pop" : ""}" style="font-size:13px;font-weight:700;color:${active ? "#fff" : "var(--text-tertiary)"};">${active ? "✓" : day}</span>
+                        <span style="font-size:8px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:${active ? "rgba(255,255,255,.85)" : "var(--text-tertiary)"};">${active ? "done" : "day"}</span>
                     </div>
                 `;
             }).join("");
 
-            $("ui-achievements").innerHTML = STREAK_ACHIEVEMENTS.map((achievement) => {
+            $("ui-achievements").innerHTML = STREAK_ACHIEVEMENTS.map((achievement, index) => {
                 const active = currentStreak >= achievement.days;
+                const delay = (index * 0.06).toFixed(2);
                 return `
-                    <div style="display:flex;align-items:center;gap:12px;border-radius:14px;border:1px solid ${active ? "var(--green)" : "var(--border)"};background:${active ? "var(--green-soft)" : "var(--bg-card2)"};padding:12px;opacity:${active ? 1 : 0.55};">
-                        <div style="width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:${active ? "var(--green)" : "var(--bg-subtle)"};flex-shrink:0;">${appIcon(achievement.icon, 19, active ? "#fff" : "var(--text-secondary)")}</div>
-                        <div style="min-width:0;flex:1;">
-                            <p style="font-size:13px;font-weight:600;color:var(--text-primary);margin:0;">${achievement.title}</p>
-                            <p style="font-size:12px;color:var(--text-secondary);margin:2px 0 0;">${achievement.text}</p>
-                        </div>
-                        <span style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:${active ? "var(--green)" : "var(--text-tertiary)"};">${active ? "✓" : `${achievement.days}d`}</span>
+                    <div class="achievement-chip ${active ? "unlocked" : "locked"}" style="animation-delay:${delay}s;" title="${achievement.title}">
+                        <div class="chip-icon">${appIcon(achievement.icon, 21, active ? "#fff" : "var(--text-secondary)")}</div>
+                        <span class="chip-label" style="color:${active ? "var(--green)" : "var(--text-tertiary)"};">${active ? achievement.title : `${achievement.days}d`}</span>
                     </div>
                 `;
             }).join("");
@@ -2032,8 +2170,8 @@
             return error?.message || "Something went wrong while analyzing the image.";
         }
 
-        function getGeminiUrl(model) {
-            return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
+        function getGeminiProxyUrl() {
+            return `${MY_SUPABASE_URL}/functions/v1/gemini-proxy`;
         }
 
         function isRetryableGeminiError(error) {
@@ -2048,13 +2186,23 @@
             const models = options.models || GEMINI_FALLBACK_MODELS;
             let lastError = null;
 
+            // The Edge Function requires a logged-in user's access token —
+            // this is what keeps the Gemini key safe and stops random callers
+            // from burning your API quota.
+            const { data: sessionData } = await mySupabase.auth.getSession();
+            const accessToken = sessionData?.session?.access_token;
+            if (!accessToken) throw new Error("You must be logged in to use AI features.");
+
             for (const model of models) {
                 for (let attempt = 0; attempt < 2; attempt += 1) {
                     try {
-                        const response = await fetch(getGeminiUrl(model), {
+                        const response = await fetch(getGeminiProxyUrl(), {
                             method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify(requestBody)
+                            headers: {
+                                "Content-Type": "application/json",
+                                "Authorization": `Bearer ${accessToken}`
+                            },
+                            body: JSON.stringify({ model, requestBody })
                         });
                         const result = await response.json();
 
