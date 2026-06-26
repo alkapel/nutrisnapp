@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/NutriSnapp-2.html" }
+  ]
+}
