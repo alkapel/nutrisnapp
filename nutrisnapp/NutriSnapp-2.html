@@ -19,6 +19,36 @@
             margin: 0;
             padding: 0;
         }
+
+        /* ── RESPONSIVE APP SHELL ──────────────────────────────────────────────
+           Mobile (real phones): the app fills the entire screen, edge to edge.
+           Desktop/wide screens: shown as a centered "phone preview" card,
+           since that's only useful for testing in a browser window. */
+        .app-body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100dvh;
+        }
+        .app-main {
+            width: 100%;
+            height: 100dvh;
+            border-radius: 0;
+            box-shadow: none;
+        }
+        @media (min-width: 520px) {
+            .app-body { padding: 12px; }
+            .app-main {
+                max-width: 430px;
+                height: calc(100dvh - 24px);
+                max-height: 900px;
+                min-height: 600px;
+                border-radius: 40px;
+                box-shadow: 0 24px 60px rgba(0,0,0,.15), 0 1px 0 rgba(255,255,255,.06);
+            }
+        }
         /* ── DESIGN TOKENS ── */
         :root {
             --bg-app:      #f2f2f7;
@@ -564,8 +594,8 @@
         .fade-in { animation: fadeIn .25s ease forwards; }
     </style>
 </head>
-<body style="color:var(--text-primary);margin:0;padding:12px;display:flex;justify-content:center;align-items:center;min-height:100dvh;box-sizing:border-box;">
-    <main style="width:100%;max-width:430px;height:calc(100dvh - 24px);max-height:900px;min-height:600px;position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--bg-app);border-radius:40px;box-shadow:0 24px 60px rgba(0,0,0,.15),0 1px 0 rgba(255,255,255,.06);">
+<body class="app-body" style="color:var(--text-primary);box-sizing:border-box;">
+    <main class="app-main" style="position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--bg-app);">
         <div id="ambient-mesh"><span></span><span></span><span></span></div>
         <section id="auth-screen" class="screen" style="background:#000;display:flex;flex-direction:column;position:absolute;inset:0;z-index:10;overflow:hidden;border-radius:inherit;">
 
