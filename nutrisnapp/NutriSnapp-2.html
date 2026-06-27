@@ -2113,51 +2113,57 @@
 
         async function loadUserData() {
             if (!currentUser) return;
-            const today = todayIsoDate();
+            try {
+                const today = todayIsoDate();
 
-            const [{ data: profile }, { data: day }] = await Promise.all([
-                mySupabase.from("profiles").select("*").eq("id", currentUser.id).maybeSingle(),
-                mySupabase.from("daily_nutrition").select("*").eq("user_id", currentUser.id).eq("log_date", today).maybeSingle()
-            ]);
+                const [{ data: profile }, { data: day }] = await Promise.all([
+                    mySupabase.from("profiles").select("*").eq("id", currentUser.id).maybeSingle(),
+                    mySupabase.from("daily_nutrition").select("*").eq("user_id", currentUser.id).eq("log_date", today).maybeSingle()
+                ]);
 
-            await checkAndRefreshStreak(profile?.streak, profile?.apple_stage);
-            const subscriptionStatus = profile?.subscription_status || "Free";
-            isPremiumUser = getPremiumStatus(subscriptionStatus);
-            setText("settings-status", isPremiumUser ? "Premium" : subscriptionStatus);
-            updatePremiumControls();
+                await checkAndRefreshStreak(profile?.streak, profile?.apple_stage);
+                const subscriptionStatus = profile?.subscription_status || "Free";
+                isPremiumUser = getPremiumStatus(subscriptionStatus);
+                setText("settings-status", isPremiumUser ? "Premium" : subscriptionStatus);
+                updatePremiumControls();
 
-            // Load calorie goal from profile
-            const savedGoal = profile?.calorie_goal || DAILY_GOAL;
-            userCalorieGoal = savedGoal;
-            const goalInput = $("calorie-goal-input");
-            if (goalInput) goalInput.value = savedGoal;
+                // Load calorie goal from profile
+                const savedGoal = profile?.calorie_goal || DAILY_GOAL;
+                userCalorieGoal = savedGoal;
+                const goalInput = $("calorie-goal-input");
+                if (goalInput) goalInput.value = savedGoal;
 
-            // Load username for Sunny's greeting
-            userName = profile?.username || (currentUser.email ? currentUser.email.split("@")[0] : "");
-            const usernameInput = $("username-input");
-            if (usernameInput) usernameInput.value = userName;
-            greetWithSunny();
+                // Load username for Sunny's greeting
+                userName = profile?.username || (currentUser.email ? currentUser.email.split("@")[0] : "");
+                const usernameInput = $("username-input");
+                if (usernameInput) usernameInput.value = userName;
+                greetWithSunny();
 
-            // Load profile details (gender, age, height, weight, activity, goal)
-            loadProfileFormFromData(profile);
+                // Load profile details (gender, age, height, weight, activity, goal)
+                loadProfileFormFromData(profile);
 
-            todayTotals = day || {
-                total_calories: roundNumber(profile?.current_calories),
-                total_carbs: roundNumber(profile?.carbs),
-                total_protein: roundNumber(profile?.protein),
-                total_fats: roundNumber(profile?.fats),
-                calorie_goal: userCalorieGoal,
-                meal_count: 0
-            };
-            // Always use the user's saved goal, overriding whatever is in daily_nutrition
-            todayTotals.calorie_goal = userCalorieGoal;
-            renderTotals(todayTotals);
-
-            // Data is ready — fade out the skeleton loader
-            const skeleton = $("home-skeleton");
-            if (skeleton) {
-                skeleton.classList.add("fade-out");
-                setTimeout(() => { skeleton.style.display = "none"; }, 350);
+                todayTotals = day || {
+                    total_calories: roundNumber(profile?.current_calories),
+                    total_carbs: roundNumber(profile?.carbs),
+                    total_protein: roundNumber(profile?.protein),
+                    total_fats: roundNumber(profile?.fats),
+                    calorie_goal: userCalorieGoal,
+                    meal_count: 0
+                };
+                // Always use the user's saved goal, overriding whatever is in daily_nutrition
+                todayTotals.calorie_goal = userCalorieGoal;
+                renderTotals(todayTotals);
+            } catch (error) {
+                console.error("[loadUserData] failed:", error);
+                setMessage("scan-message", "Couldn't load your data. Pull to refresh to try again.", "error");
+            } finally {
+                // Data is ready (or failed) — fade out the skeleton loader no matter what,
+                // so the app never gets stuck showing it forever.
+                const skeleton = $("home-skeleton");
+                if (skeleton) {
+                    skeleton.classList.add("fade-out");
+                    setTimeout(() => { skeleton.style.display = "none"; }, 350);
+                }
             }
         }
 
@@ -2176,8 +2182,13 @@
             pill.style.top   = ((nav.offsetHeight - 44) / 2) + "px";
         }
 
+        let tabTransitionEpoch = 0;
+
         function switchTab(tab) {
             if (tab === currentTab) return;
+
+            tabTransitionEpoch += 1;
+            const myEpoch = tabTransitionEpoch;
 
             const fromIndex = TAB_ORDER.indexOf(currentTab);
             const toIndex   = TAB_ORDER.indexOf(tab);
@@ -2189,19 +2200,35 @@
             const enteringEl = $(entering);
             const leavingEl  = $(leaving);
 
+            // Force any OTHER tab (not the two involved here) into a clean, settled
+            // state — protects against leftover animation classes if the user
+            // clicked through several tabs faster than their transitions finished.
+            TAB_ORDER.forEach(name => {
+                if (name === tab || name === currentTab) return;
+                const el = $(`tab-${name}`);
+                el.classList.remove("tab-animating", "tab-enter-from-right", "tab-enter-from-left", "tab-exit-to-left", "tab-exit-to-right");
+                el.classList.add("hidden");
+            });
+
             // Remove hidden, set up animation classes (absolute positioning only during animation)
-            enteringEl.classList.remove("hidden");
+            enteringEl.classList.remove("hidden", "tab-enter-from-right", "tab-enter-from-left", "tab-exit-to-left", "tab-exit-to-right");
             enteringEl.classList.add("tab-animating", goingRight ? "tab-enter-from-right" : "tab-enter-from-left");
+            leavingEl.classList.remove("tab-enter-from-right", "tab-enter-from-left", "tab-exit-to-left", "tab-exit-to-right");
             leavingEl.classList.add("tab-animating", goingRight ? "tab-exit-to-left" : "tab-exit-to-right");
 
-            // After animation ends, clean up — leaving tab hides, entering tab returns to normal flow
+            // After animation ends, clean up — leaving tab hides, entering tab returns to normal flow.
+            // Guarded by an epoch check so a late/stale callback from an interrupted
+            // earlier transition can never hide a tab that's actually active now.
             const cleanup = () => {
+                if (myEpoch !== tabTransitionEpoch) return;
                 leavingEl.classList.add("hidden");
                 leavingEl.classList.remove("tab-exit-to-left", "tab-exit-to-right", "tab-animating");
                 enteringEl.classList.remove("tab-enter-from-right", "tab-enter-from-left", "tab-animating");
-                leavingEl.removeEventListener("animationend", cleanup);
             };
             leavingEl.addEventListener("animationend", cleanup, { once: true });
+            // Fallback in case animationend never fires (e.g. interrupted by another
+            // rapid tab switch) — guarantees the app never gets stuck mid-transition.
+            setTimeout(cleanup, 360);
 
             // Update nav
             TAB_ORDER.forEach(name => {
