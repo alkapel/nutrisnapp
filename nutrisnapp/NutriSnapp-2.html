@@ -81,12 +81,12 @@
         #home-skeleton.fade-out { opacity: 0; }
         /* ── DESIGN TOKENS ── */
         :root {
-            --bg-app:      #f2f2f7;
-            --bg-card:     rgba(255,255,255,0.5);
-            --bg-card2:    rgba(255,255,255,0.32);
-            --bg-input:    rgba(255,255,255,0.35);
-            --bg-subtle:   rgba(0,0,0,0.05);
-            --bg-nav:      rgba(242,242,247,.82);
+            --bg-app:      #f5f5f7;
+            --bg-card:     #ffffff;
+            --bg-card2:    #f0f0f2;
+            --bg-input:    #f0f0f2;
+            --bg-subtle:   #ececef;
+            --bg-nav:      rgba(255,255,255,.96);
             --border-glass: rgba(0,0,0,0.08);
             --border:      rgba(60,60,67,.12);
             --border-strong: rgba(60,60,67,.22);
@@ -98,73 +98,68 @@
             --accent-fg:   #ffffff;
             --accent-soft: rgba(28,28,30,.08);
             --accent-muted: rgba(28,28,30,.04);
-            --green:       #34c759;
-            --green-soft:  rgba(52,199,89,.12);
+            --green:       #1db954;
+            --green-soft:  rgba(29,185,84,.12);
             --red:         #ff3b30;
             --amber:       #ff9f0a;
             --blue:        #007aff;
-            --shadow-card: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
-            --shadow-lift: 0 4px 16px rgba(0,0,0,.08), 0 1px 4px rgba(0,0,0,.04);
-            --radius-card: 20px;
-            --radius-sm:   12px;
+            --shadow-card: 0 1px 2px rgba(0,0,0,.04);
+            --shadow-lift: 0 2px 8px rgba(0,0,0,.06);
+            --radius-card: 16px;
+            --radius-sm:   10px;
             --radius-pill: 100px;
-            /* Liquid glass tokens */
-            --glass-bg: linear-gradient(135deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.22) 60%, rgba(255,255,255,0.38) 100%);
-            --glass-bg2: linear-gradient(135deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.14) 100%);
-            --glass-border: rgba(255,255,255,0.55);
-            --glass-shadow: 0 8px 28px rgba(31,38,135,.10), inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(0,0,0,.04);
-            --glass-shadow-sm: 0 4px 14px rgba(31,38,135,.07), inset 0 1px 0 rgba(255,255,255,.5);
-            --glass-blur: blur(20px) saturate(1.6);
-            --ambient-1: rgba(52,199,89,.30);
-            --ambient-2: rgba(100,220,140,.24);
-            --ambient-3: rgba(160,235,180,.28);
+            /* Flat surface tokens (kept as "glass" var names so the rest of the
+               file doesn't need touching — but now they're plain flat colors) */
+            --glass-bg: var(--bg-card);
+            --glass-bg2: var(--bg-card2);
+            --glass-border: var(--border);
+            --glass-shadow: var(--shadow-card);
+            --glass-shadow-sm: var(--shadow-card);
+            --glass-blur: none;
+            --ambient-1: transparent;
+            --ambient-2: transparent;
+            --ambient-3: transparent;
             color-scheme: light;
         }
         :root.dark {
-            --bg-app:      #000000;
-            --bg-card:     rgba(255,255,255,0.08);
-            --bg-card2:    rgba(255,255,255,0.05);
-            --bg-input:    rgba(255,255,255,0.06);
-            --bg-subtle:   rgba(255,255,255,0.07);
-            --bg-nav:      rgba(28,28,30,.82);
-            --border-glass: rgba(255,255,255,0.1);
+            --bg-app:      #0a0a0a;
+            --bg-card:     #161616;
+            --bg-card2:    #1e1e1e;
+            --bg-input:    #1e1e1e;
+            --bg-subtle:   #222222;
+            --bg-nav:      rgba(10,10,10,.96);
+            --border-glass: rgba(255,255,255,0.08);
             --border:      rgba(255,255,255,.08);
             --border-strong: rgba(255,255,255,.14);
             --text-primary: #ffffff;
-            --text-secondary: #ebebf5cc;
-            --text-tertiary: rgba(235,235,245,.3);
-            --text-placeholder: rgba(235,235,245,.3);
+            --text-secondary: #a7a7aa;
+            --text-tertiary: #6e6e72;
+            --text-placeholder: #4a4a4d;
             --accent:      #ffffff;
             --accent-fg:   #000000;
             --accent-soft: rgba(255,255,255,.1);
             --accent-muted: rgba(255,255,255,.04);
-            --green:       #32d74b;
-            --green-soft:  rgba(50,215,75,.12);
+            --green:       #1ed760;
+            --green-soft:  rgba(30,215,96,.12);
             --red:         #ff453a;
             --amber:       #ffd60a;
             --blue:        #0a84ff;
-            --shadow-card: 0 1px 3px rgba(0,0,0,.4);
-            --shadow-lift: 0 4px 20px rgba(0,0,0,.5);
-            /* Liquid glass tokens — dark */
-            --glass-bg: linear-gradient(135deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.03) 60%, rgba(255,255,255,0.07) 100%);
-            --glass-bg2: linear-gradient(135deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.02) 100%);
-            --glass-border: rgba(255,255,255,0.14);
-            --glass-shadow: 0 8px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08), inset 0 -1px 0 rgba(0,0,0,.3);
-            --glass-shadow-sm: 0 4px 14px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
-            --glass-blur: blur(20px) saturate(1.7) brightness(1.1);
-            --ambient-1: rgba(30,140,70,.28);
-            --ambient-2: rgba(15,90,50,.22);
-            --ambient-3: rgba(50,180,100,.18);
+            --shadow-card: 0 1px 2px rgba(0,0,0,.5);
+            --shadow-lift: 0 2px 10px rgba(0,0,0,.6);
+            /* Flat surface tokens (dark) */
+            --glass-bg: var(--bg-card);
+            --glass-bg2: var(--bg-card2);
+            --glass-border: var(--border);
+            --glass-shadow: var(--shadow-card);
+            --glass-shadow-sm: var(--shadow-card);
+            --glass-blur: none;
+            --ambient-1: transparent;
+            --ambient-2: transparent;
+            --ambient-3: transparent;
             color-scheme: dark;
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-        /* Universal glass: applies blur to ANY element using --bg-card / --bg-card2 / --bg-subtle / --bg-input inline */
-        [style*="--bg-card"], [style*="--bg-subtle"], [style*="--bg-input"] {
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
-        }
 
         /* ── APPLE COACH ── */
         .legal-h {
@@ -177,16 +172,14 @@
         .legal-h:first-of-type { margin-top: 4px; }
         .cloud-bubble {
             position: relative;
-            background: var(--glass-bg2);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
-            border: 1px solid var(--glass-border);
+            background: var(--bg-card2);
+            border: 1px solid var(--border);
             border-radius: 18px;
             padding: 9px 16px;
             font-size: 13px;
             font-weight: 600;
             color: var(--text-primary);
-            box-shadow: var(--glass-shadow-sm);
+            box-shadow: var(--shadow-card);
             max-width: 220px;
             text-align: center;
             animation: cloudFloat 4s ease-in-out infinite;
@@ -197,7 +190,7 @@
             width: 16px; height: 16px;
             top: -7px; left: 18px;
             background: inherit;
-            border: 1px solid var(--glass-border);
+            border: 1px solid var(--border);
             border-radius: 50%;
         }
         .cloud-bubble::after {
@@ -206,7 +199,7 @@
             width: 11px; height: 11px;
             top: -4px; left: 34px;
             background: inherit;
-            border: 1px solid var(--glass-border);
+            border: 1px solid var(--border);
             border-radius: 50%;
         }
         .cloud-bubble .cloud-tail {
@@ -215,8 +208,8 @@
             bottom: -8px; left: 50%;
             transform: translateX(-50%) rotate(45deg);
             background: inherit;
-            border-right: 1px solid var(--glass-border);
-            border-bottom: 1px solid var(--glass-border);
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
             border-radius: 0 0 4px 0;
         }
         @keyframes cloudFloat {
@@ -322,84 +315,57 @@
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
             transition: background .25s ease;
         }
-        /* Ambient mesh blobs behind the app */
-        #ambient-mesh {
-            position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
-            border-radius: inherit;
-        }
-        #ambient-mesh span {
-            position: absolute; border-radius: 50%; filter: blur(40px);
-            animation: ambientFloat 16s ease-in-out infinite;
-        }
-        #ambient-mesh span:nth-child(1) { width:260px; height:260px; top:-60px; left:-40px; background:var(--ambient-1); animation-delay:0s; }
-        #ambient-mesh span:nth-child(2) { width:220px; height:220px; top:30%; right:-60px; background:var(--ambient-2); animation-delay:-5s; }
-        #ambient-mesh span:nth-child(3) { width:240px; height:240px; bottom:-40px; left:10%; background:var(--ambient-3); animation-delay:-10s; }
-        @keyframes ambientFloat {
-            0%, 100% { transform: translate(0,0) scale(1); }
-            33% { transform: translate(20px,-30px) scale(1.1); }
-            66% { transform: translate(-15px,20px) scale(.95); }
-        }
+        /* Ambient mesh — disabled (flat solid background instead, per simplified design) */
+        #ambient-mesh { display: none; }
 
-        /* ── LIQUID GLASS ── */
+        /* ── SURFACES (flat, no glassmorphism) ── */
         .glass {
-            background: var(--glass-bg);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
-            border: 1px solid var(--glass-border);
-            box-shadow: var(--glass-shadow);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-card);
         }
         .glass2 {
-            background: var(--glass-bg2);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
-            border: 1px solid var(--glass-border);
-            box-shadow: var(--glass-shadow-sm);
+            background: var(--bg-card2);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-card);
         }
 
         /* ── CARD ── */
         .card {
-            background: var(--glass-bg);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
-            border: 1px solid var(--glass-border);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
             border-radius: var(--radius-card);
-            box-shadow: var(--glass-shadow);
+            box-shadow: var(--shadow-card);
             position: relative;
         }
         .card2 {
-            background: var(--glass-bg2);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
-            border: 1px solid var(--glass-border);
+            background: var(--bg-card2);
+            border: 1px solid var(--border);
             border-radius: var(--radius-card);
-            box-shadow: var(--glass-shadow-sm);
+            box-shadow: none;
         }
 
         /* ── BUTTONS ── */
         .btn-primary {
-            background: linear-gradient(135deg, var(--accent) 0%, var(--accent) 100%);
+            background: var(--accent);
             color: var(--accent-fg);
-            border: 1px solid var(--glass-border);
+            border: none;
             font-weight: 600;
             letter-spacing: -.01em;
             cursor: pointer;
             transition: opacity .15s ease, transform .1s ease;
-            box-shadow: 0 4px 14px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.25);
         }
         .btn-primary:hover { opacity: .85; }
         .btn-primary:active { transform: scale(.97); }
         .btn-primary:disabled { opacity: .38; cursor: not-allowed; }
 
         .btn-secondary {
-            background: var(--glass-bg2);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
+            background: var(--bg-card2);
             color: var(--text-primary);
-            border: 1px solid var(--glass-border);
+            border: 1px solid var(--border);
             font-weight: 600;
             cursor: pointer;
             transition: opacity .15s ease, transform .1s ease;
-            box-shadow: var(--glass-shadow-sm);
         }
         .btn-secondary:hover { opacity: .8; }
         .btn-secondary:active { transform: scale(.97); }
@@ -414,10 +380,8 @@
 
         /* ── INPUTS ── */
         .input {
-            background: var(--glass-bg2);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--glass-border);
+            background: var(--bg-input);
+            border: 1px solid var(--border);
             color: var(--text-primary);
             border-radius: var(--radius-sm);
             font-size: 15px;
@@ -427,7 +391,7 @@
             width: 100%;
         }
         .input::placeholder { color: var(--text-placeholder); }
-        .input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,122,255,.15); }
+        .input:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
 
         /* ── NAV ── */
         .tab-active { color: var(--accent) !important; }
@@ -461,22 +425,17 @@
             animation: pillPopIn .45s cubic-bezier(.34,1.56,.64,1) forwards;
         }
         .day-pill.done {
-            border: none;
-            background: linear-gradient(140deg, #4be07c 0%, #34c759 55%, #1f9c45 100%);
-            box-shadow: 0 3px 10px rgba(52,199,89,.45), inset 0 1px 0 rgba(255,255,255,.35);
+            border: 1px solid var(--green-soft);
+            background: var(--green-soft);
         }
         .day-pill.today-pending {
             border: 2px solid var(--amber);
-            animation: pillPopIn .45s cubic-bezier(.34,1.56,.64,1) forwards, todayPulse 1.6s ease-in-out infinite;
+            animation: pillPopIn .45s cubic-bezier(.34,1.56,.64,1) forwards;
         }
         @keyframes pillPopIn {
             0%   { opacity: 0; transform: scale(.4) rotate(-8deg); }
             70%  { opacity: 1; transform: scale(1.12) rotate(3deg); }
             100% { opacity: 1; transform: scale(1) rotate(0deg); }
-        }
-        @keyframes todayPulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(255,159,10,.5); }
-            50%      { box-shadow: 0 0 0 5px rgba(255,159,10,0); }
         }
         .day-pill .check-pop { animation: checkBounce .4s cubic-bezier(.34,1.56,.64,1) .25s backwards; }
         @keyframes checkBounce {
@@ -505,23 +464,11 @@
             overflow: hidden;
         }
         .achievement-chip.unlocked .chip-icon {
-            background: linear-gradient(140deg, #4be07c 0%, #34c759 55%, #1f9c45 100%);
-            box-shadow: 0 4px 12px rgba(52,199,89,.4), inset 0 1px 0 rgba(255,255,255,.35);
+            background: var(--green-soft);
         }
         .achievement-chip.locked .chip-icon {
             background: var(--bg-subtle);
             opacity: .55;
-        }
-        .achievement-chip.unlocked .chip-icon::after {
-            content: "";
-            position: absolute; top: -50%; left: -150%;
-            width: 60%; height: 200%;
-            background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%);
-            animation: chipShine 2.6s ease-in-out infinite;
-        }
-        @keyframes chipShine {
-            0%   { transform: translateX(0) rotate(20deg); }
-            100% { transform: translateX(260%) rotate(20deg); }
         }
         @keyframes chipFadeIn {
             to { opacity: 1; transform: translateY(0); }
@@ -793,40 +740,23 @@
                             <h1 style="font-size:28px;font-weight:700;letter-spacing:-.025em;color:var(--text-primary);line-height:1.1;">NutriSnapp</h1>
                             <p class="label-caps mt-1">Daily tracker</p>
                         </div>
-                        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full" style="background:rgba(255,159,10,.1);border:1px solid rgba(255,159,10,.2);">
-                            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-                                <defs>
-                                    <linearGradient id="streakFlameGrad" x1="0" y1="1" x2="0" y2="0">
-                                        <stop offset="0%" stop-color="#ff3b30"/>
-                                        <stop offset="55%" stop-color="#ff9f0a"/>
-                                        <stop offset="100%" stop-color="#ffd60a"/>
-                                    </linearGradient>
-                                </defs>
-                                <path d="M12 22c4-1 7-4 7-8.5 0-2-1-4-2-5 .3 2-.7 3-1.5 3.5C16 9 14.5 5 11 2c.5 3-1 5-3 7-1.5 1.5-3 3.5-3 6 0 4 3.5 6.5 7 7Z" fill="url(#streakFlameGrad)"/>
+                        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full" style="background:var(--bg-card2);border:1px solid var(--border);">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--amber)" aria-hidden="true">
+                                <path d="M12 22c4-1 7-4 7-8.5 0-2-1-4-2-5 .3 2-.7 3-1.5 3.5C16 9 14.5 5 11 2c.5 3-1 5-3 7-1.5 1.5-3 3.5-3 6 0 4 3.5 6.5 7 7Z"/>
                             </svg>
-                            <span id="ui-streak" style="font-size:12px;font-weight:600;color:var(--amber);">0 days</span>
+                            <span id="ui-streak" style="font-size:12px;font-weight:600;color:var(--text-primary);">0 days</span>
                         </div>
                     </header>
 
                     <article class="card overflow-hidden" style="position:relative;">
-                        <!-- ambient glow behind the ring -->
-                        <div style="position:absolute;top:-30px;left:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle, rgba(255,159,10,.35) 0%, transparent 70%);pointer-events:none;filter:blur(8px);"></div>
-
                         <!-- Streak ring header -->
                         <div class="p-5 flex items-center justify-between gap-4" style="background:var(--bg-card);position:relative;">
                             <div class="flex items-center gap-4">
-                                <svg width="64" height="64" viewBox="0 0 64 64" style="filter:drop-shadow(0 0 6px rgba(255,159,10,.5));">
-                                    <defs>
-                                        <linearGradient id="ringFlameGrad" x1="0" y1="1" x2="1" y2="0">
-                                            <stop offset="0%" stop-color="#ff3b30"/>
-                                            <stop offset="50%" stop-color="#ff9f0a"/>
-                                            <stop offset="100%" stop-color="#ffd60a"/>
-                                        </linearGradient>
-                                    </defs>
+                                <svg width="64" height="64" viewBox="0 0 64 64">
                                     <circle class="ring-track" cx="32" cy="32" r="26" stroke-width="6"/>
                                     <circle id="ui-ring-fill" class="ring-fill" cx="32" cy="32" r="26" stroke-width="6"
                                         stroke-dasharray="163.4" stroke-dashoffset="163.4"
-                                        stroke="url(#ringFlameGrad)"
+                                        stroke="var(--green)"
                                         transform="rotate(-90 32 32)"/>
                                     <text x="32" y="32" text-anchor="middle" dominant-baseline="middle"
                                         style="font-size:18px;font-weight:700;fill:var(--text-primary);" id="ui-streak-days-count">0</text>
@@ -839,7 +769,7 @@
                             <div class="text-right shrink-0">
                                 <span style="font-size:12px;font-weight:600;color:var(--text-tertiary);" id="ui-streak-multiplier">Level 1</span>
                                 <div class="flex items-center gap-1 mt-1 justify-end">
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="url(#ringFlameGrad)" stroke="none" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5a2 2 0 0 0 0 4h1.5"/><path d="M16 5h3a2 2 0 0 1 0 4h-1.5"/><path d="M10 14v3"/><path d="M14 14v3"/><path d="M8 21h8"/><path d="M9 21c0-2 1.3-3 3-3s3 1 3 3"/></svg>
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--green)" stroke="none" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5a2 2 0 0 0 0 4h1.5"/><path d="M16 5h3a2 2 0 0 1 0 4h-1.5"/><path d="M10 14v3"/><path d="M14 14v3"/><path d="M8 21h8"/><path d="M9 21c0-2 1.3-3 3-3s3 1 3 3"/></svg>
                                     <span style="font-size:12px;font-weight:600;color:var(--text-secondary);" id="ui-achievement-count">0/9</span>
                                 </div>
                             </div>
@@ -882,7 +812,7 @@
 
                                 <!-- Apple mascot — protagonist size, evolves with streak -->
                                 <div id="apple-coach-wrap" onclick="resetSunnyPreview()" style="width:150px;height:164px;position:relative;transition:transform .5s cubic-bezier(.34,1.56,.64,1);cursor:pointer;">
-                                    <svg id="apple-coach" viewBox="0 0 120 132" style="width:100%;height:100%;filter:drop-shadow(0 10px 18px rgba(40,160,80,.35));overflow:visible;transition:filter .25s ease, opacity .25s ease;">
+                                    <svg id="apple-coach" viewBox="0 0 120 132" style="width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.12));overflow:visible;transition:filter .25s ease, opacity .25s ease;">
                                         <defs>
                                             <radialGradient id="bodyGrad" cx="36%" cy="28%" r="78%">
                                                 <stop offset="0%" stop-color="#82eda7"/>
@@ -1364,23 +1294,17 @@
             <nav id="liquid-nav" style="
                 position:absolute;bottom:16px;left:50%;transform:translateX(-50%);
                 width:calc(100% - 32px);max-width:400px;
-                height:64px;border-radius:32px;
+                height:64px;border-radius:20px;
                 display:flex;align-items:center;justify-content:space-around;padding:0 8px;
                 background:var(--bg-nav);
-                backdrop-filter:blur(32px) saturate(1.3);
-                -webkit-backdrop-filter:blur(32px) saturate(1.3);
-                border:1px solid rgba(255,255,255,0.28);
-                box-shadow:
-                    0 8px 32px rgba(0,0,0,0.18),
-                    0 2px 8px rgba(0,0,0,0.12);
+                border:1px solid var(--border);
+                box-shadow:0 2px 12px rgba(0,0,0,0.08);
                 z-index:50;
             ">
                 <!-- Active pill indicator -->
                 <div id="nav-pill" style="
-                    position:absolute;height:44px;border-radius:22px;
-                    background:linear-gradient(135deg,rgba(255,255,255,0.28),rgba(255,255,255,0.1));
-                    border:1px solid rgba(255,255,255,0.4);
-                    box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),0 2px 8px rgba(0,0,0,0.15);
+                    position:absolute;height:44px;border-radius:14px;
+                    background:var(--bg-subtle);
                     transition:left .35s cubic-bezier(.34,1.56,.64,1), width .35s cubic-bezier(.34,1.56,.64,1);
                     pointer-events:none;
                 "></div>
@@ -1936,8 +1860,8 @@
                 const delay = (index * 0.05).toFixed(2);
                 return `
                     <div class="day-pill ${active ? "done" : ""} ${isTodayPending ? "today-pending" : ""}" style="animation-delay:${delay}s,${delay}s;">
-                        <span class="${active ? "check-pop" : ""}" style="font-size:13px;font-weight:700;color:${active ? "#fff" : "var(--text-tertiary)"};">${active ? "✓" : day}</span>
-                        <span style="font-size:8px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:${active ? "rgba(255,255,255,.85)" : "var(--text-tertiary)"};">${active ? "done" : "day"}</span>
+                        <span class="${active ? "check-pop" : ""}" style="font-size:13px;font-weight:700;color:${active ? "var(--green)" : "var(--text-tertiary)"};">${active ? "✓" : day}</span>
+                        <span style="font-size:8px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:${active ? "var(--green)" : "var(--text-tertiary)"};">${active ? "done" : "day"}</span>
                     </div>
                 `;
             }).join("");
@@ -1947,7 +1871,7 @@
                 const delay = (index * 0.06).toFixed(2);
                 return `
                     <div class="achievement-chip ${active ? "unlocked" : "locked"}" style="animation-delay:${delay}s;" title="${achievement.title}">
-                        <div class="chip-icon">${appIcon(achievement.icon, 21, active ? "#fff" : "var(--text-secondary)")}</div>
+                        <div class="chip-icon">${appIcon(achievement.icon, 21, active ? "var(--green)" : "var(--text-secondary)")}</div>
                         <span class="chip-label" style="color:${active ? "var(--green)" : "var(--text-tertiary)"};">${active ? achievement.title : `${achievement.days}d`}</span>
                     </div>
                 `;
@@ -2849,7 +2773,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
             if (svg) {
                 svg.style.filter = isLocked
                     ? "drop-shadow(0 6px 12px rgba(0,0,0,.18)) grayscale(0.9) brightness(.8)"
-                    : "drop-shadow(0 10px 18px rgba(40,160,80,.35))";
+                    : "drop-shadow(0 6px 10px rgba(0,0,0,.12))";
                 svg.style.opacity = isLocked ? ".7" : "1";
             }
 
