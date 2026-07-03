@@ -574,114 +574,9 @@
 <body class="app-body" style="color:var(--text-primary);box-sizing:border-box;">
     <main class="app-main" style="position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--bg-app);">
         <div id="ambient-mesh"><span></span><span></span><span></span></div>
-        <section id="auth-screen" class="screen" style="background:#000;display:flex;flex-direction:column;position:absolute;inset:0;z-index:10;overflow:hidden;border-radius:inherit;">
+        <section id="auth-screen" class="screen" style="background:var(--bg-app);display:flex;flex-direction:column;position:absolute;inset:0;z-index:10;overflow:hidden;border-radius:inherit;">
 
-            <!-- Slideshow background -->
-            <div id="slide-bg" style="position:absolute;inset:0;z-index:0;">
-                <div class="slide" style="position:absolute;inset:0;opacity:1;transition:opacity 1s ease;">
-                    <img src="images/runner-slide.webp" style="width:100%;height:100%;object-fit:cover;object-position:center;" draggable="false">
-                    <div style="position:absolute;inset:0;background:linear-gradient(to bottom, rgba(0,0,0,.15) 0%, rgba(0,0,0,.05) 40%, rgba(0,0,0,.7) 75%, rgba(0,0,0,.92) 100%);"></div>
-                </div>
-                <div class="slide" style="position:absolute;inset:0;opacity:0;transition:opacity 1s ease;">
-                    <img src="images/food-slide.webp" style="width:100%;height:100%;object-fit:cover;object-position:center;" draggable="false">
-                    <div style="position:absolute;inset:0;background:linear-gradient(to bottom, rgba(0,0,0,.15) 0%, rgba(0,0,0,.05) 40%, rgba(0,0,0,.7) 75%, rgba(0,0,0,.92) 100%);"></div>
-                </div>
-                <div class="slide" style="position:absolute;inset:0;opacity:0;transition:opacity 1s ease;">
-                    <img src="images/workout-slide.webp" style="width:100%;height:100%;object-fit:cover;object-position:center;" draggable="false">
-                    <div style="position:absolute;inset:0;background:linear-gradient(to bottom, rgba(0,0,0,.15) 0%, rgba(0,0,0,.05) 40%, rgba(0,0,0,.7) 75%, rgba(0,0,0,.92) 100%);"></div>
-                </div>
-            </div>
-
-            <!-- Top: icon + slide title -->
-            <div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 28px 32px;gap:16px;pointer-events:none;">
-                <div style="width:72px;height:72px;border-radius:18px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.3);flex-shrink:0;">
-                    <img src="images/app-icon.webp" alt="NutriSnapp" style="width:100%;height:100%;object-fit:cover;" draggable="false">
-                </div>
-                <div style="text-align:center;">
-                    <h1 style="font-size:32px;font-weight:700;letter-spacing:-.03em;color:#fff;line-height:1.05;margin:0 0 8px;text-shadow:0 2px 12px rgba(0,0,0,.4);">NutriSnapp</h1>
-                    <p id="slide-title" style="font-size:16px;font-weight:500;color:rgba(255,255,255,.85);margin:0;letter-spacing:-.01em;transition:opacity .4s ease;text-shadow:0 1px 8px rgba(0,0,0,.5);">Get a healthy lifestyle</p>
-                </div>
-                <!-- Dots -->
-                <div style="display:flex;gap:6px;margin-top:4px;">
-                    <div class="dot" style="width:20px;height:4px;border-radius:2px;background:rgba(255,255,255,.9);transition:all .4s ease;"></div>
-                    <div class="dot" style="width:6px;height:4px;border-radius:2px;background:rgba(255,255,255,.35);transition:all .4s ease;"></div>
-                    <div class="dot" style="width:6px;height:4px;border-radius:2px;background:rgba(255,255,255,.35);transition:all .4s ease;"></div>
-                </div>
-            </div>
-
-            <!-- Bottom form sheet — glass -->
-            <div style="position:relative;z-index:1;background:rgba(255,255,255,0.15);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);border-radius:28px 28px 0 0;padding:24px 24px max(24px, env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,0.25);">
-                <div style="display:flex;flex-direction:column;gap:11px;">
-                    <label class="block">
-                        <span class="sr-only">Email</span>
-                        <input id="auth-email" type="email" autocomplete="email" placeholder="Email" class="focus-ring" style="width:100%;box-sizing:border-box;padding:14px 16px;border-radius:14px;font-size:15px;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3);color:#fff;outline:none;" placeholder-color="rgba(255,255,255,0.6)">
-                    </label>
-                    <label class="block">
-                        <span class="sr-only">Password</span>
-                        <input id="auth-password" type="password" autocomplete="current-password" placeholder="Password (min. 6 characters)" class="focus-ring" style="width:100%;box-sizing:border-box;padding:14px 16px;border-radius:14px;font-size:15px;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3);color:#fff;outline:none;">
-                    </label>
-                    <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;margin-top:2px;">
-                        <input id="auth-terms-checkbox" type="checkbox" style="width:18px;height:18px;margin-top:1px;flex-shrink:0;accent-color:#fff;cursor:pointer;">
-                        <span style="font-size:12.5px;line-height:1.5;color:rgba(255,255,255,0.85);">
-                            <span id="auth-terms-text">I agree to the</span>
-                            <a href="#" onclick="event.preventDefault(); openAuthLegalModal('terms');" style="color:#fff;font-weight:600;text-decoration:underline;" id="auth-terms-link">Terms of Service</a>
-                            <span id="auth-terms-and"> and </span>
-                            <a href="#" onclick="event.preventDefault(); openAuthLegalModal('privacy');" style="color:#fff;font-weight:600;text-decoration:underline;" id="auth-privacy-link">Privacy Policy</a>
-                        </span>
-                    </label>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px;">
-                        <button id="signup-btn" onclick="handleSignUp()" class="focus-ring" style="padding:14px;font-size:14px;font-weight:600;border-radius:14px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.35);color:#fff;cursor:pointer;transition:opacity .15s;">Sign up</button>
-                        <button id="login-btn" onclick="handleLogIn()" class="focus-ring" style="padding:14px;font-size:14px;font-weight:600;border-radius:14px;background:#fff;border:none;color:#111;cursor:pointer;transition:opacity .15s;">Log in</button>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:12px;">
-                        <div style="flex:1;height:1px;background:rgba(255,255,255,0.25);"></div>
-                        <span style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.55);">or</span>
-                        <div style="flex:1;height:1px;background:rgba(255,255,255,0.25);"></div>
-                    </div>
-                    <button id="google-btn" onclick="loginWithGoogle()" class="focus-ring" style="width:100%;padding:13px;border-radius:14px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,0.18);color:#fff;border:1px solid rgba(255,255,255,0.3);cursor:pointer;transition:opacity .15s;box-sizing:border-box;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-                            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
-                            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-                        </svg>
-                        Continue with Google
-                    </button>
-                    <p id="auth-message" class="min-h-5" style="font-size:13px;color:rgba(255,255,255,0.7);text-align:center;margin:0;"></p>
-                </div>
-            </div>
-
-            <!-- Glass input placeholder color -->
-            <style>
-                #auth-screen input::placeholder { color: rgba(255,255,255,0.55); }
-                #auth-screen input:focus { border-color: rgba(255,255,255,0.6) !important; background: rgba(255,255,255,0.28) !important; }
-            </style>
-
-            <script>
-            (function() {
-                const slides = document.querySelectorAll('#slide-bg .slide');
-                const dots   = document.querySelectorAll('#auth-screen .dot');
-                const titles = ['Get a healthy lifestyle', 'Track your meals & calories', 'Acquire healthy habits'];
-                const titleEl = document.getElementById('slide-title');
-                let current = 0;
-
-                function goTo(next) {
-                    slides[current].style.opacity = '0';
-                    dots[current].style.width = '6px';
-                    dots[current].style.background = 'rgba(255,255,255,.35)';
-                    current = next;
-                    slides[current].style.opacity = '1';
-                    dots[current].style.width = '20px';
-                    dots[current].style.background = 'rgba(255,255,255,.9)';
-                    titleEl.style.opacity = '0';
-                    setTimeout(() => { titleEl.textContent = titles[current]; titleEl.style.opacity = '1'; }, 300);
-                }
-
-                setInterval(() => goTo((current + 1) % slides.length), 3700);
-            })();
-            </script>
-
-            <!-- Legal modal (Terms/Privacy) — shown before account creation -->
+            <!-- Legal modal (Terms/Privacy) -->
             <div id="auth-legal-modal" style="display:none;position:absolute;inset:0;z-index:100;background:rgba(0,0,0,.55);align-items:flex-end;justify-content:center;">
                 <div style="background:var(--bg-app);width:100%;max-height:80%;border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;">
                     <header style="display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px;flex-shrink:0;">
@@ -691,6 +586,64 @@
                         </button>
                     </header>
                     <div id="auth-legal-modal-body" style="flex:1;overflow-y:auto;padding:4px 18px 28px;font-size:13.5px;line-height:1.7;color:var(--text-secondary);" class="no-scrollbar"></div>
+                </div>
+            </div>
+
+            <!-- Clean centered login layout -->
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 28px;gap:0;">
+
+                <!-- Logo + name -->
+                <div style="display:flex;flex-direction:column;align-items:center;gap:14px;margin-bottom:44px;">
+                    <div style="width:64px;height:64px;border-radius:16px;overflow:hidden;border:1px solid var(--border);">
+                        <img src="images/app-icon.webp" alt="NutriSnapp" style="width:100%;height:100%;object-fit:cover;" draggable="false">
+                    </div>
+                    <div style="text-align:center;">
+                        <h1 style="font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--text-primary);margin:0 0 4px;">NutriSnapp</h1>
+                        <p style="font-size:14px;color:var(--text-secondary);margin:0;">Track your nutrition, build healthy habits.</p>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;">
+                    <input id="auth-email" type="email" autocomplete="email" placeholder="Email" class="input focus-ring" style="padding:14px 16px;border-radius:12px;font-size:15px;">
+                    <input id="auth-password" type="password" autocomplete="current-password" placeholder="Password (min. 6 characters)" class="input focus-ring" style="padding:14px 16px;border-radius:12px;font-size:15px;">
+
+                    <!-- Terms checkbox -->
+                    <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;margin-top:2px;">
+                        <input id="auth-terms-checkbox" type="checkbox" style="width:18px;height:18px;margin-top:1px;flex-shrink:0;accent-color:var(--green);cursor:pointer;">
+                        <span style="font-size:12.5px;line-height:1.5;color:var(--text-secondary);">
+                            <span id="auth-terms-text">I agree to the</span>
+                            <a href="#" onclick="event.preventDefault(); openAuthLegalModal('terms');" style="color:var(--text-primary);font-weight:600;text-decoration:underline;" id="auth-terms-link">Terms of Service</a>
+                            <span id="auth-terms-and"> and </span>
+                            <a href="#" onclick="event.preventDefault(); openAuthLegalModal('privacy');" style="color:var(--text-primary);font-weight:600;text-decoration:underline;" id="auth-privacy-link">Privacy Policy</a>
+                        </span>
+                    </label>
+
+                    <!-- Buttons -->
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+                        <button id="signup-btn" onclick="handleSignUp()" class="focus-ring btn-secondary" style="padding:14px;font-size:14px;font-weight:600;border-radius:12px;cursor:pointer;">Sign up</button>
+                        <button id="login-btn" onclick="handleLogIn()" class="focus-ring btn-primary" style="padding:14px;font-size:14px;border-radius:12px;cursor:pointer;">Log in</button>
+                    </div>
+
+                    <!-- Divider -->
+                    <div style="display:flex;align-items:center;gap:12px;margin:4px 0;">
+                        <div style="flex:1;height:1px;background:var(--border);"></div>
+                        <span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary);">or</span>
+                        <div style="flex:1;height:1px;background:var(--border);"></div>
+                    </div>
+
+                    <!-- Google -->
+                    <button id="google-btn" onclick="loginWithGoogle()" class="focus-ring btn-secondary" style="width:100%;padding:13px;border-radius:12px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-sizing:border-box;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
+                            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                        </svg>
+                        Continue with Google
+                    </button>
+
+                    <p id="auth-message" class="min-h-5" style="font-size:13px;color:var(--red);text-align:center;margin:0;min-height:18px;"></p>
                 </div>
             </div>
         </section>
