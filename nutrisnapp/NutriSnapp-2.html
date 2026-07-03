@@ -1855,8 +1855,15 @@
 
         let onboardingCheckedForUser = null;
 
-        mySupabase.auth.onAuthStateChange(async (_event, session) => {
-            const previousUser = currentUser;
+        mySupabase.auth.onAuthStateChange(async (event, session) => {
+            // Only act on events that actually change auth state.
+            // Ignore INITIAL_SESSION with no session (fires on first load before
+            // the OAuth redirect completes and can flash the login screen briefly),
+            // TOKEN_REFRESHED (background refresh, user is still logged in),
+            // and USER_UPDATED (profile change, doesn't affect login state).
+            if (event === "TOKEN_REFRESHED" || event === "USER_UPDATED") return;
+            if (event === "INITIAL_SESSION" && !session) return;
+
             currentUser = session?.user || null;
             const authEl = $("auth-screen");
             const appEl  = $("app-content");
@@ -1865,7 +1872,7 @@
                 authEl.style.display = "none";
                 setText("settings-email", currentUser.email || "Signed in");
 
-                // Avoid re-triggering a full reload on repeat events like TOKEN_REFRESHED
+                // Avoid re-triggering a full reload on repeat events
                 const isSameUserAlreadyChecked = onboardingCheckedForUser === currentUser.id;
                 const appIsAlreadyVisible = appEl.style.display === "flex";
                 if (isSameUserAlreadyChecked && appIsAlreadyVisible) return;
@@ -1874,6 +1881,9 @@
                 appEl.style.display = "flex";
                 loadUserData();
             } else {
+                // Only reset to login on an explicit SIGNED_OUT event
+                if (event !== "SIGNED_OUT") return;
+
                 onboardingCheckedForUser = null;
                 authEl.style.display = "flex";
                 appEl.style.display = "none";
