@@ -2211,7 +2211,8 @@
                 fats: roundNumber(raw.fats),
                 nutri_score: Math.min(10, Math.max(1, roundNumber(raw.nutri_score || 5))),
                 review: String(raw.review || "Το γεύμα αναλύθηκε επιτυχώς.").slice(0, 220),
-                meal_type: validMealTypes.has(raw.meal_type) ? raw.meal_type : "lunch"
+                meal_type: validMealTypes.has(raw.meal_type) ? raw.meal_type : "lunch",
+                vision_source: raw.source || "ai"
             };
         }
 
@@ -3024,6 +3025,10 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
             }
         }
 
+        async function getFoodVisionProxyUrl() {
+            return `${MY_SUPABASE_URL}/functions/v1/foodvision-proxy`;
+        }
+
         async function analyzeMealImage(file) {
             if (!currentUser) {
                 setMessage("scan-message", "Please login before scanning a meal.", "warning");
@@ -3049,26 +3054,29 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                 $("preview-wrap").style.display = "block";
                 const base64Data = dataUrl.split(",")[1];
 
-                const scanLangInstruction = currentLang === "el"
-                    ? "in Greek"
-                    : "in English";
-                const promptInstruction = `Analyze this food image. Return ONLY a JSON object with these keys: food_name (string ${scanLangInstruction}), calories (number), carbs (number in grams), protein (number in grams), fats (number in grams), nutri_score (number from 1 to 10), review (a short 2-sentence review ${scanLangInstruction}), meal_type (strictly one of: breakfast, am_snack, lunch, pm_snack, dinner). Do not include markdown code blocks, just raw JSON.`;
-                const result = await generateGeminiContent({
-                    contents: [{
-                        parts: [
-                            { text: promptInstruction },
-                            { inlineData: { mimeType: file.type, data: base64Data } }
-                        ]
-                    }],
-                    generationConfig: {
-                        responseMimeType: "application/json"
-                    }
+                const { data: sessionData } = await mySupabase.auth.getSession();
+                const accessToken = sessionData?.session?.access_token;
+                if (!accessToken) throw new Error("You must be logged in to use AI features.");
+
+                const response = await fetch(await getFoodVisionProxyUrl(), {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${accessToken}`
+                    },
+                    body: JSON.stringify({
+                        base64Image: base64Data,
+                        mimeType: file.type,
+                        lang: currentLang
+                    })
                 });
+                const rawResult = await response.json();
 
-                const aiText = result.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (!aiText) throw new Error("The AI service returned an empty result.");
+                if (!response.ok || rawResult.error) {
+                    throw new Error(rawResult.error?.message || `Food scan failed (${response.status})`);
+                }
 
-                const foodData = normalizeMeal(extractJson(aiText));
+                const foodData = normalizeMeal(rawResult);
                 renderMealResult(foodData);
                 setMessage("scan-message", "Meal analyzed. Press Add to log only if you ate it.", "success");
             } catch (error) {
