@@ -1998,54 +1998,103 @@
             if (error) setMessage("auth-message", error.message, "error");
         }
 
+        // ── PROFILE SCHEMA NORMALISER ─────────────────────────────────────────
+        // Converts any profile row — including old ones from before new columns
+        // were added — into a guaranteed-safe object with sensible defaults.
+        // Every field that the UI reads must be listed here. Adding a new field
+        // later? Add its default here and nowhere else.
+        function sanitizeProfile(raw) {
+            const p = raw || {};
+            return {
+                // identity
+                id:                  p.id                  ?? currentUser?.id ?? null,
+                username:            typeof p.username === "string" ? p.username.trim() : "",
+                // auth / subscription
+                subscription_status: typeof p.subscription_status === "string" ? p.subscription_status : "Free",
+                // calorie goal
+                calorie_goal:        Number.isFinite(Number(p.calorie_goal)) && Number(p.calorie_goal) > 0
+                                         ? Math.round(Number(p.calorie_goal))
+                                         : DAILY_GOAL,
+                // streak / mascot
+                streak:              Number.isFinite(Number(p.streak)) ? Math.max(0, Math.round(Number(p.streak))) : 0,
+                apple_stage:         Number.isFinite(Number(p.apple_stage)) ? Math.min(6, Math.max(0, Math.round(Number(p.apple_stage)))) : 0,
+                // body metrics (all nullable — user may not have filled them yet)
+                gender:              ["male","female"].includes(p.gender) ? p.gender : null,
+                age:                 Number.isFinite(Number(p.age)) && Number(p.age) > 0 ? Math.round(Number(p.age)) : null,
+                height_cm:           Number.isFinite(Number(p.height_cm)) && Number(p.height_cm) > 0 ? Math.round(Number(p.height_cm)) : null,
+                weight_kg:           Number.isFinite(Number(p.weight_kg)) && Number(p.weight_kg) > 0 ? Math.round(Number(p.weight_kg)) : null,
+                activity_level:      ["sedentary","light","moderate","active","very_active"].includes(p.activity_level) ? p.activity_level : null,
+                goal_type:           ["lose","maintain","gain"].includes(p.goal_type) ? p.goal_type : null,
+                // legacy fields that may still exist in old rows
+                current_calories:    Number.isFinite(Number(p.current_calories)) ? Math.max(0, Math.round(Number(p.current_calories))) : 0,
+                carbs:               Number.isFinite(Number(p.carbs))     ? Math.max(0, Math.round(Number(p.carbs)))    : 0,
+                protein:             Number.isFinite(Number(p.protein))   ? Math.max(0, Math.round(Number(p.protein)))  : 0,
+                fats:                Number.isFinite(Number(p.fats))      ? Math.max(0, Math.round(Number(p.fats)))     : 0,
+            };
+        }
+
+        // ── DAILY_NUTRITION ROW NORMALISER ────────────────────────────────────
+        function sanitizeDayRow(raw, calorieGoal) {
+            const d = raw || {};
+            return {
+                total_calories: Number.isFinite(Number(d.total_calories)) ? Math.max(0, Math.round(Number(d.total_calories))) : 0,
+                total_carbs:    Number.isFinite(Number(d.total_carbs))    ? Math.max(0, Math.round(Number(d.total_carbs)))    : 0,
+                total_protein:  Number.isFinite(Number(d.total_protein))  ? Math.max(0, Math.round(Number(d.total_protein)))  : 0,
+                total_fats:     Number.isFinite(Number(d.total_fats))     ? Math.max(0, Math.round(Number(d.total_fats)))     : 0,
+                calorie_goal:   calorieGoal,
+                meal_count:     Number.isFinite(Number(d.meal_count))     ? Math.max(0, Math.round(Number(d.meal_count)))     : 0,
+            };
+        }
+        // ── END SCHEMA NORMALISERS ────────────────────────────────────────────
+
         async function loadUserData() {
             if (!currentUser) return;
             try {
                 const today = todayIsoDate();
 
-                const [{ data: profile }, { data: day }] = await Promise.all([
+                const [{ data: rawProfile }, { data: rawDay }] = await Promise.all([
                     mySupabase.from("profiles").select("*").eq("id", currentUser.id).maybeSingle(),
                     mySupabase.from("daily_nutrition").select("*").eq("user_id", currentUser.id).eq("log_date", today).maybeSingle()
                 ]);
 
-                await checkAndRefreshStreak(profile?.streak, profile?.apple_stage);
-                const subscriptionStatus = profile?.subscription_status || "Free";
-                isPremiumUser = getPremiumStatus(subscriptionStatus);
-                setText("settings-status", isPremiumUser ? "Premium" : subscriptionStatus);
+                // Normalise both rows so every field has a safe, typed value
+                // regardless of whether the user's record was created before
+                // new columns were added to the schema.
+                const profile = sanitizeProfile(rawProfile);
+
+                await checkAndRefreshStreak(profile.streak, profile.apple_stage);
+
+                isPremiumUser = getPremiumStatus(profile.subscription_status);
+                setText("settings-status", isPremiumUser ? "Premium" : profile.subscription_status);
                 updatePremiumControls();
 
-                // Load calorie goal from profile
-                const savedGoal = profile?.calorie_goal || DAILY_GOAL;
-                userCalorieGoal = savedGoal;
+                userCalorieGoal = profile.calorie_goal;
                 const goalInput = $("calorie-goal-input");
-                if (goalInput) goalInput.value = savedGoal;
+                if (goalInput) goalInput.value = profile.calorie_goal;
 
-                // Load username for Sunny's greeting
-                userName = profile?.username || (currentUser.email ? currentUser.email.split("@")[0] : "");
+                userName = profile.username || (currentUser.email ? currentUser.email.split("@")[0] : "");
                 const usernameInput = $("username-input");
                 if (usernameInput) usernameInput.value = userName;
                 greetWithSunny();
 
-                // Load profile details (gender, age, height, weight, activity, goal)
                 loadProfileFormFromData(profile);
 
-                todayTotals = day || {
-                    total_calories: roundNumber(profile?.current_calories),
-                    total_carbs: roundNumber(profile?.carbs),
-                    total_protein: roundNumber(profile?.protein),
-                    total_fats: roundNumber(profile?.fats),
-                    calorie_goal: userCalorieGoal,
-                    meal_count: 0
-                };
-                // Always use the user's saved goal, overriding whatever is in daily_nutrition
-                todayTotals.calorie_goal = userCalorieGoal;
+                // Build today's totals from the day row if it exists,
+                // or fall back to any legacy values still on the profile row.
+                todayTotals = rawDay
+                    ? sanitizeDayRow(rawDay, userCalorieGoal)
+                    : sanitizeDayRow({
+                        total_calories: profile.current_calories,
+                        total_carbs:    profile.carbs,
+                        total_protein:  profile.protein,
+                        total_fats:     profile.fats,
+                    }, userCalorieGoal);
+
                 renderTotals(todayTotals);
             } catch (error) {
                 console.error("[loadUserData] failed:", error);
                 setMessage("scan-message", "Couldn't load your data. Pull to refresh to try again.", "error");
             } finally {
-                // Data is ready (or failed) — fade out the skeleton loader no matter what,
-                // so the app never gets stuck showing it forever.
                 const skeleton = $("home-skeleton");
                 if (skeleton) {
                     skeleton.classList.add("fade-out");
