@@ -2232,14 +2232,43 @@
             return error?.code === "42501" || /row-level security|permission denied|forbidden/i.test(error?.message || "");
         }
 
-        function userFriendlyError(error) {
+        function userFriendlyError(error, lang) {
+            const msg = error?.message || "";
+            const isEl = (lang || currentLang) === "el";
+
             if (isSupabaseRlsError(error)) {
-                return "Το γεύμα αναλύθηκε, αλλά η βάση δεδομένων μπλοκάρει την αποθήκευση. Τρέξε το SQL fix για τα Supabase permissions.";
+                return isEl
+                    ? "Σφάλμα αποθήκευσης. Δοκίμασε ξανά."
+                    : "Could not save the meal. Please try again.";
             }
-            if (/high demand|overloaded|unavailable|503|429|rate limit/i.test(error?.message || "")) {
-                return "Το AI έχει πολλή κίνηση αυτή τη στιγμή. Δοκίμασε ξανά σε λίγο ή ξαναπάτα scan.";
+            // Gemini / Google quota exceeded
+            if (/quota.exceeded|quota_exceeded|resource.has.been.exhausted|rate.limit|429/i.test(msg)) {
+                return isEl
+                    ? "Το AI scan δεν είναι διαθέσιμο αυτή τη στιγμή. Δοκίμασε ξανά σε λίγα λεπτά."
+                    : "AI scanning is temporarily unavailable. Please try again in a few minutes.";
             }
-            return error?.message || "Something went wrong while analyzing the image.";
+            // Server overloaded / unavailable
+            if (/high demand|overloaded|unavailable|503|500/i.test(msg)) {
+                return isEl
+                    ? "Ο server είναι απασχολημένος. Δοκίμασε ξανά σε λίγο."
+                    : "The server is busy. Please try again shortly.";
+            }
+            // Our own rate limit
+            if (/RATE_LIMIT_EXCEEDED|daily.*(limit|scan)/i.test(msg)) {
+                return isEl
+                    ? "Έφτασες το ημερήσιο όριο scans. Δοκίμασε αύριο ή αναβάθμισε σε Premium."
+                    : "You've reached your daily scan limit. Try again tomorrow or upgrade to Premium.";
+            }
+            // Network / CORS / fetch errors — never show raw technical details to the user
+            if (/failed to fetch|network|cors|load resource/i.test(msg) || !msg) {
+                return isEl
+                    ? "Πρόβλημα σύνδεσης. Έλεγξε το internet σου και δοκίμασε ξανά."
+                    : "Connection problem. Check your internet and try again.";
+            }
+            // Fallback — still don't show raw error, just a generic message
+            return isEl
+                ? "Κάτι πήγε στραβά. Δοκίμασε ξανά."
+                : "Something went wrong. Please try again.";
         }
 
         function getGeminiProxyUrl() {
