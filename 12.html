@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriSnapp — Snap a photo. Know your meal.</title>
+<meta name="description" content="NutriSnapp turns a photo of your plate into calories and macros in seconds. Track meals, build streaks, and get coaching from Sunny.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBF9F3;
+  --ink:#17301F;
+  --ink-soft:#4A5F51;
+  --leaf:#3E9B4F;
+  --leaf-deep:#2C7A3B;
+  --apple:#E0442B;
+  --amber:#F2A93B;
+  --card:#FFFFFF;
+  --line:#E4E0D3;
+  --radius:20px;
+  --display:"Bricolage Grotesque",sans-serif;
+  --body:"Instrument Sans",sans-serif;
+  --mono:"JetBrains Mono",monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body);
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+img{max-width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- nav ---------- */
+nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(251,249,243,.88);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:1.25rem;text-decoration:none;letter-spacing:-.02em}
+.logo svg{width:30px;height:30px}
+.nav-links{display:flex;align-items:center;gap:28px;font-size:.95rem;font-weight:500}
+.nav-links a{text-decoration:none;color:var(--ink-soft);transition:color .15s}
+.nav-links a:hover{color:var(--ink)}
+.btn{
+  display:inline-block;text-decoration:none;font-weight:600;
+  padding:12px 24px;border-radius:999px;font-size:.98rem;
+  transition:transform .15s,box-shadow .15s;border:none;cursor:pointer;
+}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.btn-leaf{background:var(--leaf);color:#fff;box-shadow:0 4px 14px rgba(62,155,79,.35)}
+.btn-leaf:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(62,155,79,.4)}
+.btn-ghost{border:1.5px solid var(--ink);color:var(--ink)}
+.btn-ghost:hover{background:var(--ink);color:var(--paper)}
+.nav-links .btn{padding:9px 20px}
+
+/* ---------- hero ---------- */
+.hero{padding:72px 0 40px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:.78rem;font-weight:700;letter-spacing:.08em;
+  color:var(--leaf-deep);background:#E9F4EB;border:1px solid #CBE5D0;
+  padding:6px 14px;border-radius:999px;margin-bottom:22px;text-transform:uppercase;
+}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--leaf);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+h1{
+  font-family:var(--display);font-weight:800;
+  font-size:clamp(2.6rem,5.2vw,4.1rem);
+  line-height:1.04;letter-spacing:-.03em;margin-bottom:22px;
+}
+h1 .snap{color:var(--leaf)}
+.hero p.lede{font-size:1.18rem;color:var(--ink-soft);max-width:34rem;margin-bottom:32px}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.hero-note{font-size:.86rem;color:var(--ink-soft);margin-top:16px}
+
+/* phone */
+.phone-col{display:flex;justify-content:center}
+.phone{
+  width:320px;background:var(--ink);border-radius:44px;padding:12px;
+  box-shadow:0 30px 60px rgba(23,48,31,.28),0 4px 12px rgba(23,48,31,.15);
+  transform:rotate(2.5deg);
+}
+.screen{background:var(--paper);border-radius:34px;overflow:hidden;position:relative}
+.screen-top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px;font-family:var(--mono);font-size:.68rem;font-weight:700;color:var(--ink-soft)}
+.viewfinder{position:relative;margin:8px 14px;border-radius:20px;overflow:hidden;background:#EFEBDD}
+.viewfinder svg.meal{display:block;width:100%;height:auto}
+.corners span{position:absolute;width:26px;height:26px;border:3px solid #fff;opacity:.9}
+.corners span:nth-child(1){top:10px;left:10px;border-right:none;border-bottom:none;border-radius:8px 0 0 0}
+.corners span:nth-child(2){top:10px;right:10px;border-left:none;border-bottom:none;border-radius:0 8px 0 0}
+.corners span:nth-child(3){bottom:10px;left:10px;border-right:none;border-top:none;border-radius:0 0 0 8px}
+.corners span:nth-child(4){bottom:10px;right:10px;border-left:none;border-top:none;border-radius:0 0 8px 0}
+.scanline{
+  position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,transparent,var(--leaf) 30%,var(--leaf) 70%,transparent);
+  box-shadow:0 0 14px 3px rgba(62,155,79,.5);
+  animation:scan 3.4s ease-in-out infinite;
+}
+@keyframes scan{0%{top:4%}50%{top:92%}100%{top:4%}}
+.readout{padding:14px 16px 18px}
+.readout-title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.readout-title b{font-family:var(--display);font-weight:700;font-size:1.02rem}
+.conf{font-family:var(--mono);font-size:.66rem;color:var(--leaf-deep);font-weight:700}
+.macros{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:9px 6px;text-align:center;animation:pop .5s cubic-bezier(.34,1.56,.64,1) both;
+}
+.chip:nth-child(2){animation-delay:.12s}
+.chip:nth-child(3){animation-delay:.24s}
+.chip:nth-child(4){animation-delay:.36s}
+@keyframes pop{from{opacity:0;transform:scale(.7) translateY(8px)}to{opacity:1;transform:none}}
+.chip .num{font-family:var(--mono);font-weight:700;font-size:1rem;display:block}
+.chip .lbl{font-size:.64rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em}
+.chip.kcal .num{color:var(--amber)}
+.chip.pro .num{color:var(--leaf-deep)}
+.log-btn{
+  margin-top:12px;width:100%;background:var(--leaf);color:#fff;border:none;
+  font-family:var(--body);font-weight:600;font-size:.92rem;padding:12px;border-radius:14px;
+}
+
+/* ---------- steps ---------- */
+.steps{padding:72px 0}
+.section-head{max-width:38rem;margin-bottom:44px}
+.kicker{font-family:var(--mono);font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--leaf-deep);display:block;margin-bottom:12px}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(1.9rem,3.4vw,2.7rem);letter-spacing:-.025em;line-height:1.1}
+.section-head p{color:var(--ink-soft);margin-top:14px;font-size:1.05rem}
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.step{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:30px 26px;position:relative;transition:transform .2s,box-shadow .2s;
+}
+.step:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(23,48,31,.08)}
+.step .ico{
+  width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  margin-bottom:18px;font-size:1.5rem;
+}
+.step:nth-child(1) .ico{background:#E9F4EB}
+.step:nth-child(2) .ico{background:#FDF1DC}
+.step:nth-child(3) .ico{background:#FCE7E2}
+.step h3{font-family:var(--display);font-weight:700;font-size:1.28rem;margin-bottom:10px}
+.step p{color:var(--ink-soft);font-size:.98rem}
+
+/* ---------- sunny ---------- */
+.sunny{padding:36px 0 72px}
+.sunny-card{
+  background:var(--ink);color:var(--paper);border-radius:28px;
+  display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:center;
+  padding:56px;overflow:hidden;position:relative;
+}
+.sunny-apple{display:flex;justify-content:center}
+.sunny-apple svg{width:220px;height:auto;animation:bob 4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.sunny-tag{
+  display:inline-block;font-family:var(--mono);font-size:.72rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--amber);
+  border:1px solid rgba(242,169,59,.5);padding:5px 12px;border-radius:999px;margin-bottom:18px;
+}
+.sunny h2{color:#fff;margin-bottom:16px}
+.sunny p{color:#C4D2C8;font-size:1.05rem;max-width:32rem}
+.bubble{
+  margin-top:26px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  border-radius:18px 18px 18px 4px;padding:16px 20px;font-size:.98rem;max-width:30rem;
+}
+.bubble b{color:var(--amber)}
+
+/* ---------- features ---------- */
+.features{padding:72px 0}
+.feat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.feat{
+  border:1px solid var(--line);background:var(--card);border-radius:var(--radius);
+  padding:28px;display:flex;gap:18px;align-items:flex-start;
+}
+.feat .fi{font-size:1.6rem;line-height:1}
+.feat h3{font-family:var(--display);font-weight:700;font-size:1.12rem;margin-bottom:6px}
+.feat p{color:var(--ink-soft);font-size:.95rem}
+.pro-badge{
+  font-family:var(--mono);font-size:.62rem;font-weight:700;letter-spacing:.08em;
+  background:var(--amber);color:var(--ink);border-radius:6px;padding:2px 7px;
+  vertical-align:2px;margin-left:8px;text-transform:uppercase;
+}
+
+/* ---------- pricing ---------- */
+.pricing{padding:72px 0 90px}
+.price-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;max-width:820px;margin:0 auto}
+.plan{
+  background:var(--card);border:1px solid var(--line);border-radius:26px;padding:38px 34px;
+  display:flex;flex-direction:column;
+}
+.plan.pro{border:2px solid var(--leaf);position:relative;box-shadow:0 20px 44px rgba(62,155,79,.14)}
+.plan .pop{
+  position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+  background:var(--leaf);color:#fff;font-family:var(--mono);font-size:.68rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;padding:5px 14px;border-radius:999px;
+}
+.plan h3{font-family:var(--display);font-weight:800;font-size:1.4rem}
+.price{font-family:var(--display);font-weight:800;font-size:2.7rem;margin:14px 0 4px;letter-spacing:-.03em}
+.price small{font-family:var(--body);font-weight:500;font-size:1rem;color:var(--ink-soft)}
+.plan ul{list-style:none;margin:24px 0 30px;flex:1}
+.plan li{padding:8px 0;color:var(--ink-soft);font-size:.97rem;display:flex;gap:10px;align-items:baseline}
+.plan li::before{content:"✓";color:var(--leaf);font-weight:700}
+.plan li.dim{opacity:.45}
+.plan li.dim::before{content:"—";color:var(--ink-soft)}
+.plan .btn{text-align:center}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);padding:44px 0 56px;background:#F4F1E7}
+.foot{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.foot .logo{font-size:1.05rem}
+.foot-links{display:flex;gap:24px;font-size:.9rem}
+.foot-links a{color:var(--ink-soft);text-decoration:none}
+.foot-links a:hover{color:var(--ink)}
+.disclaimer{margin-top:26px;font-size:.8rem;color:var(--ink-soft);max-width:52rem;line-height:1.55}
+
+/* ---------- responsive ---------- */
+@media(max-width:900px){
+  .hero-grid,.sunny-card{grid-template-columns:1fr}
+  .sunny-card{padding:40px 28px;text-align:center}
+  .sunny p,.bubble{margin-left:auto;margin-right:auto}
+  .steps-grid{grid-template-columns:1fr}
+  .feat-grid,.price-grid{grid-template-columns:1fr}
+  .phone{transform:none;width:290px}
+  .hero{padding-top:48px}
+  .nav-links a:not(.btn){display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .scanline,.chip,.sunny-apple svg,.eyebrow .dot{animation:none}
+  .step:hover,.btn-leaf:hover{transform:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="logo" href="#">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="23" r="14" fill="#E0442B"/><path d="M20 9c0-4 3-6 6-6 0 4-3 6-6 6z" fill="#3E9B4F"/><rect x="19" y="5" width="2.4" height="6" rx="1.2" fill="#17301F"/><circle cx="15.5" cy="21" r="1.8" fill="#17301F"/><circle cx="24.5" cy="21" r="1.8" fill="#17301F"/><path d="M15 27q5 4 10 0" stroke="#17301F" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      NutriSnapp
+    </a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a class="btn btn-leaf" href="https://project-yvlef.vercel.app">Open the app</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><span class="dot"></span>AI meal scanning · EN / ΕΛ</span>
+      <h1><span class="snap">Snap a photo.</span><br>Know your meal.</h1>
+      <p class="lede">NutriSnapp turns a picture of your plate into calories, carbs, protein and fats in seconds — so logging a meal takes less time than eating one.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-leaf" href="https://project-yvlef.vercel.app">Start tracking free</a>
+        <a class="btn btn-ghost" href="#how">See how it works</a>
+      </div>
+      <p class="hero-note">Free to start · No credit card · Works in English and Ελληνικά</p>
+    </div>
+
+    <div class="phone-col">
+      <div class="phone" aria-label="NutriSnapp scanning a bowl of food">
+        <div class="screen">
+          <div class="screen-top"><span>NUTRISNAPP</span><span>SCAN MEAL</span></div>
+          <div class="viewfinder">
+            <svg class="meal" viewBox="0 0 300 210" aria-hidden="true">
+              <rect width="300" height="210" fill="#EFEBDD"/>
+              <ellipse cx="150" cy="115" rx="112" ry="72" fill="#fff"/>
+              <ellipse cx="150" cy="115" rx="94" ry="58" fill="#F6F1E2"/>
+              <ellipse cx="120" cy="105" rx="42" ry="26" fill="#E8C46A"/>
+              <ellipse cx="118" cy="100" rx="34" ry="19" fill="#F2D98A"/>
+              <ellipse cx="185" cy="100" rx="34" ry="22" fill="#D46A4E"/>
+              <ellipse cx="182" cy="96" rx="26" ry="15" fill="#E28A6B"/>
+              <circle cx="150" cy="140" r="9" fill="#5FA85C"/>
+              <circle cx="170" cy="146" r="8" fill="#74BC6D"/>
+              <circle cx="132" cy="146" r="7" fill="#4C9350"/>
+              <circle cx="205" cy="128" r="6" fill="#E0442B"/>
+              <circle cx="215" cy="118" r="5" fill="#E85F45"/>
+            </svg>
+            <div class="corners"><span></span><span></span><span></span><span></span></div>
+            <div class="scanline"></div>
+          </div>
+          <div class="readout">
+            <div class="readout-title"><b>Chicken rice bowl</b><span class="conf">AI · 94%</span></div>
+            <div class="macros">
+              <div class="chip kcal"><span class="num">612</span><span class="lbl">kcal</span></div>
+              <div class="chip"><span class="num">58g</span><span class="lbl">carbs</span></div>
+              <div class="chip pro"><span class="num">41g</span><span class="lbl">protein</span></div>
+              <div class="chip"><span class="num">22g</span><span class="lbl">fats</span></div>
+            </div>
+            <button class="log-btn" tabindex="-1" aria-hidden="true">Add to log</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="steps" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">How it works</span>
+      <h2>Three taps between you and an accurate food diary</h2>
+      <p>No searching databases, no weighing portions, no guesswork. The camera does the heavy lifting.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step">
+        <div class="ico">📷</div>
+        <h3>Snap</h3>
+        <p>Take a photo of your meal or pick one from your files. Packaged food? Scan the barcode instead.</p>
+      </div>
+      <div class="step">
+        <div class="ico">✨</div>
+        <h3>See</h3>
+        <p>AI identifies what's on the plate and estimates calories, carbs, protein and fats — in seconds.</p>
+      </div>
+      <div class="step">
+        <div class="ico">📈</div>
+        <h3>Log</h3>
+        <p>One tap adds it to your day. Watch your remaining calories, macros and streak update instantly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sunny">
+  <div class="wrap">
+    <div class="sunny-card">
+      <div class="sunny-apple">
+        <svg viewBox="0 0 200 200" aria-label="Sunny, the apple coach">
+          <circle cx="100" cy="115" r="70" fill="#E0442B"/>
+          <circle cx="100" cy="115" r="70" fill="url(#g)" opacity=".25"/>
+          <defs><radialGradient id="g" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+          <path d="M100 46c0-18 12-26 26-26 0 18-12 26-26 26z" fill="#3E9B4F"/>
+          <rect x="96" y="28" width="8" height="24" rx="4" fill="#5A3A22"/>
+          <circle cx="78" cy="105" r="8" fill="#17301F"/>
+          <circle cx="122" cy="105" r="8" fill="#17301F"/>
+          <circle cx="81" cy="102" r="2.6" fill="#fff"/>
+          <circle cx="125" cy="102" r="2.6" fill="#fff"/>
+          <ellipse cx="66" cy="126" rx="9" ry="6" fill="#F2A93B" opacity=".7"/>
+          <ellipse cx="134" cy="126" rx="9" ry="6" fill="#F2A93B" opacity=".7"/>
+          <path d="M78 135q22 20 44 0" stroke="#17301F" stroke-width="7" stroke-linecap="round" fill="none"/>
+        </svg>
+      </div>
+      <div>
+        <span class="sunny-tag">Meet your coach</span>
+        <h2>Sunny keeps you honest — and cheerful about it</h2>
+        <p>Your friendly apple coach reads your day and chats about your meals: what's going well, what's missing, and one small thing to try next.</p>
+        <div class="bubble">"Nice one — 41g of protein at lunch! 🍎 You're a bit low on carbs today, so <b>a piece of fruit this afternoon</b> would round things out."</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="kicker">Features</span>
+      <h2>Built to make the healthy habit stick</h2>
+    </div>
+    <div class="feat-grid">
+      <div class="feat"><div class="fi">🔥</div><div><h3>Streaks, levels &amp; achievements</h3><p>Log daily to grow your streak, level up, and unlock 9 achievements. Small wins, every day.</p></div></div>
+      <div class="feat"><div class="fi">🎯</div><div><h3>A goal calculated for you</h3><p>Enter your age, height, weight, activity and goal — NutriSnapp computes your daily calorie target and recalculates whenever you change.</p></div></div>
+      <div class="feat"><div class="fi">📆</div><div><h3>Full history</h3><p>Scroll back through previous days to see exactly what you ate and how your habits are trending.</p></div></div>
+      <div class="feat"><div class="fi">🌗</div><div><h3>Your language, your look</h3><p>English and Ελληνικά, light and dark mode. NutriSnapp fits how you actually use your phone.</p></div></div>
+      <div class="feat"><div class="fi">▮▮▯</div><div><h3>Barcode lookup<span class="pro-badge">Pro</span></h3><p>Packaged foods in one scan, powered by the Open Food Facts database. No typing, no searching.</p></div></div>
+      <div class="feat"><div class="fi">📊</div><div><h3>Deeper insights<span class="pro-badge">Pro</span></h3><p>Unlimited AI scans, weekly trends, smarter nutrition targets and food diary export.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="wrap">
+    <div class="section-head" style="text-align:center;margin-left:auto;margin-right:auto">
+      <span class="kicker">Pricing</span>
+      <h2>Start free. Upgrade when you're hooked.</h2>
+    </div>
+    <div class="price-grid">
+      <div class="plan">
+        <h3>Free</h3>
+        <div class="price">€0<small> / forever</small></div>
+        <ul>
+          <li>AI meal scanning from photos</li>
+          <li>Daily calorie &amp; macro tracking</li>
+          <li>Personalized calorie goal</li>
+          <li>Streaks, levels &amp; history</li>
+          <li class="dim">Barcode lookup</li>
+          <li class="dim">Sunny's daily coaching</li>
+        </ul>
+        <a class="btn btn-ghost" href="https://project-yvlef.vercel.app">Get started</a>
+      </div>
+      <div class="plan pro">
+        <span class="pop">Most popular</span>
+        <h3>Pro</h3>
+        <div class="price">€4.99<small> / month</small></div>
+        <ul>
+          <li>Everything in Free</li>
+          <li>Unlimited AI scans</li>
+          <li>Barcode lookup for packaged foods</li>
+          <li>Sunny's daily coaching</li>
+          <li>Weekly trends &amp; smarter targets</li>
+          <li>Export your food diary</li>
+        </ul>
+        <a class="btn btn-leaf" href="https://project-yvlef.vercel.app">Start Pro Plan</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="logo" href="#">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="23" r="14" fill="#E0442B"/><path d="M20 9c0-4 3-6 6-6 0 4-3 6-6 6z" fill="#3E9B4F"/><rect x="19" y="5" width="2.4" height="6" rx="1.2" fill="#17301F"/><circle cx="15.5" cy="21" r="1.8" fill="#17301F"/><circle cx="24.5" cy="21" r="1.8" fill="#17301F"/><path d="M15 27q5 4 10 0" stroke="#17301F" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        NutriSnapp
+      </a>
+      <div class="foot-links">
+        <a href="https://project-yvlef.vercel.app">Open the app</a>
+        <a href="https://project-yvlef.vercel.app">Privacy Policy</a>
+        <a href="https://project-yvlef.vercel.app">Terms of Service</a>
+      </div>
+    </div>
+    <p class="disclaimer">NutriSnapp is for informational and motivational purposes only and is not medical, dietary, or professional health advice. Calorie and macro estimates from photos or barcodes are approximations. Always consult a qualified healthcare provider before making significant changes to your diet. © 2026 NutriSnapp.</p>
+  </div>
+</footer>
+
+</body>
+</html>
