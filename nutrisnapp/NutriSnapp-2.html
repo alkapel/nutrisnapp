@@ -1568,6 +1568,21 @@
         let currentStreak = 0;
         let isPremiumUser = false;
         let pendingMeal = null;
+        let savingMeal = false;
+        let scanning = false;
+        let loadEpoch = 0;
+        let historyEpoch = 0;
+        let authEpoch = 0;
+        let loadedDate = null;
+
+        function localText(el, en) {
+            return currentLang === "el" ? el : en;
+        }
+
+        function checked(result) {
+            if (result.error) throw result.error;
+            return result.data;
+        }
         let pullStartY = 0;
         let pullDistance = 0;
         let isPulling = false;
@@ -1596,11 +1611,14 @@
         }
 
         function setScanBusy(isBusy) {
+            scanning = isBusy;
             $("scan-spinner").classList.toggle("hidden", !isBusy);
             document.querySelectorAll("button[onclick^='openScanner']").forEach((button) => {
-                button.disabled = isBusy;
+                button.disabled = isBusy || savingMeal;
             });
-            updatePremiumControls();
+            for (const id of ["barcode-lookup-btn", "barcode-scan-btn", "barcode-input"]) {
+                $(id).disabled = isBusy || savingMeal || !isPremiumUser;
+            }
         }
 
         function getPremiumStatus(status) {
@@ -1649,13 +1667,14 @@
         }
 
         async function refreshAppData() {
-            if (isRefreshing || !currentUser) return;
+            if (isRefreshing || savingMeal || !currentUser) return;
             isRefreshing = true;
             setPullRefreshState("refreshing");
 
             try {
-                await loadUserData();
-                setMessage("scan-message", "Updated with the latest data.", "success");
+                if (!await loadUserData()) return;
+                setMessage("scan-message", localText("Τα δεδομένα ενημερώθηκαν.", "Updated with the latest data."), "success");
+                if (currentTab === "history") await loadHistory();
             } catch (error) {
                 console.error(error);
                 setMessage("scan-message", "Δεν μπόρεσε να γίνει ανανέωση. Δοκίμασε ξανά.", "error");
@@ -1720,7 +1739,7 @@
 
             setText("ui-calories", remaining);
             setText("ui-consumed-number", consumed);
-            setText("ui-goal", `Goal ${goal}`);
+            setText("ui-goal", `${localText("Στόχος", "Goal")} ${goal}`);
             setText("ui-carbs", roundNumber(source.total_carbs ?? source.carbs));
             setText("ui-protein", roundNumber(source.total_protein ?? source.protein));
             setText("ui-fats", roundNumber(source.total_fats ?? source.fats));
@@ -1779,10 +1798,11 @@
             const nextAchievement = STREAK_ACHIEVEMENTS.find((achievement) => currentStreak < achievement.days);
             const level = Math.max(1, Math.floor(currentStreak / 7) + 1);
 
-            setText("ui-streak", `${currentStreak} days`);
+            const unit = currentStreak === 1 ? localText("μέρα", "day") : localText("μέρες", "days");
+            setText("ui-streak", `${currentStreak} ${unit}`);
             animateCountUp($("ui-streak-days-count"), previousStreak, currentStreak);
             setText("ui-streak-title", getStreakTitle(currentStreak));
-            setText("ui-streak-multiplier", `Level ${level}`);
+            setText("ui-streak-multiplier", `${localText("Επίπεδο","Level")} ${level}`);
             setText("ui-achievement-count", `${unlocked.length}/${STREAK_ACHIEVEMENTS.length}`);
             setText("ui-achievement-count-secondary", `${unlocked.length}/${STREAK_ACHIEVEMENTS.length} unlocked`);
             setText("ui-streak-progress-label", `${cycleProgress}/7 this cycle`);
@@ -1864,7 +1884,29 @@
             if (event === "TOKEN_REFRESHED" || event === "USER_UPDATED") return;
             if (event === "INITIAL_SESSION" && !session) return;
 
-            currentUser = session?.user || null;
+            const nextUser = session?.user || null;
+            if (nextUser?.id !== currentUser?.id) {
+                authEpoch++;
+                loadEpoch++;
+                historyEpoch++;
+                historyLoaded = false;
+                pendingMeal = null;
+                loadedDate = null;
+                userName = "";
+                userCalorieGoal = DAILY_GOAL;
+                todayTotals = sanitizeDayRow(null, DAILY_GOAL);
+                isPremiumUser = false;
+                $("meal-result").classList.add("hidden");
+                $("coach-bubble-wrap").classList.add("hidden");
+                $("history-list").innerHTML = "";
+                $("image-input").value = "";
+                clearBarcodeFields();
+                for (const id of ["auth-password", "username-input", "calorie-goal-input"]) $(id).value = "";
+                for (const id of ["scan-message","history-message","coach-output","settings-status","sunny-greeting-text"]) setText(id, "");
+                loadProfileFormFromData(null);
+                renderTotals();
+            }
+            currentUser = nextUser;
             const authEl = $("auth-screen");
             const appEl  = $("app-content");
 
@@ -2021,8 +2063,8 @@
                 // body metrics (all nullable — user may not have filled them yet)
                 gender:              ["male","female"].includes(p.gender) ? p.gender : null,
                 age:                 Number.isFinite(Number(p.age)) && Number(p.age) > 0 ? Math.round(Number(p.age)) : null,
-                height_cm:           Number.isFinite(Number(p.height_cm)) && Number(p.height_cm) > 0 ? Math.round(Number(p.height_cm)) : null,
-                weight_kg:           Number.isFinite(Number(p.weight_kg)) && Number(p.weight_kg) > 0 ? Math.round(Number(p.weight_kg)) : null,
+                height_cm:           Number.isFinite(Number(p.height_cm)) && Number(p.height_cm) > 0 ? Number(p.height_cm) : null,
+                weight_kg:           Number.isFinite(Number(p.weight_kg)) && Number(p.weight_kg) > 0 ? Number(p.weight_kg) : null,
                 activity_level:      ["sedentary","light","moderate","active","very_active"].includes(p.activity_level) ? p.activity_level : null,
                 goal_type:           ["lose","maintain","gain"].includes(p.goal_type) ? p.goal_type : null,
                 // legacy fields that may still exist in old rows
@@ -2048,21 +2090,21 @@
         // ── END SCHEMA NORMALISERS ────────────────────────────────────────────
 
         async function loadUserData() {
-            if (!currentUser) return;
+            if (!currentUser) return false;
+            const epoch = ++loadEpoch;
+            const today = todayIsoDate();
+            const userId = currentUser.id;
+            const stale = () => epoch !== loadEpoch || currentUser?.id !== userId || today !== todayIsoDate();
             try {
-                const today = todayIsoDate();
-
-                const [{ data: rawProfile }, { data: rawDay }] = await Promise.all([
-                    mySupabase.from("profiles").select("*").eq("id", currentUser.id).maybeSingle(),
-                    mySupabase.from("daily_nutrition").select("*").eq("user_id", currentUser.id).eq("log_date", today).maybeSingle()
+                const [profileResult, dayResult] = await Promise.all([
+                    mySupabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
+                    mySupabase.from("daily_nutrition").select("*").eq("user_id", userId).eq("log_date", today).maybeSingle()
                 ]);
-
-                // Normalise both rows so every field has a safe, typed value
-                // regardless of whether the user's record was created before
-                // new columns were added to the schema.
-                const profile = sanitizeProfile(rawProfile);
-
+                if (stale()) return false;
+                const profile = sanitizeProfile(checked(profileResult));
+                const rawDay = checked(dayResult);
                 await checkAndRefreshStreak(profile.streak, profile.apple_stage);
+                if (stale()) return false;
 
                 isPremiumUser = getPremiumStatus(profile.subscription_status);
                 setText("settings-status", isPremiumUser ? "Premium" : profile.subscription_status);
@@ -2079,26 +2121,24 @@
 
                 loadProfileFormFromData(profile);
 
-                // Build today's totals from the day row if it exists,
-                // or fall back to any legacy values still on the profile row.
-                todayTotals = rawDay
-                    ? sanitizeDayRow(rawDay, userCalorieGoal)
-                    : sanitizeDayRow({
-                        total_calories: profile.current_calories,
-                        total_carbs:    profile.carbs,
-                        total_protein:  profile.protein,
-                        total_fats:     profile.fats,
-                    }, userCalorieGoal);
-
+                // Undated legacy profile counters cannot establish today's intake.
+                todayTotals = sanitizeDayRow(rawDay, userCalorieGoal);
+                loadedDate = today;
                 renderTotals(todayTotals);
+                return true;
             } catch (error) {
-                console.error("[loadUserData] failed:", error);
-                setMessage("scan-message", "Couldn't load your data. Pull to refresh to try again.", "error");
+                if (stale()) return false;
+                if (loadedDate !== today) {
+                    for (const id of ["ui-consumed-number", "ui-calories", "ui-carbs", "ui-protein", "ui-fats"]) setText(id, "—");
+                    $("ui-calorie-bar").style.width = "0%";
+                }
+                setMessage("scan-message", localText("Η φόρτωση απέτυχε. Σύρε για ανανέωση.", "Couldn't load your data. Pull to refresh to try again."), "error");
+                return false;
             } finally {
                 const skeleton = $("home-skeleton");
-                if (skeleton) {
+                if (skeleton && !stale()) {
                     skeleton.classList.add("fade-out");
-                    setTimeout(() => { skeleton.style.display = "none"; }, 350);
+                    setTimeout(() => { if (!stale()) skeleton.style.display = "none"; }, 350);
                 }
             }
         }
@@ -2183,6 +2223,7 @@
         requestAnimationFrame(() => updateNavPill("home"));
 
         function openScanner(mode) {
+            if (!canStartScan()) return;
             const input = $("image-input");
             input.value = "";
             input.removeAttribute("capture");
@@ -2214,15 +2255,21 @@
         }
 
         function normalizeMeal(raw) {
+            const values = [raw?.calories, raw?.carbs, raw?.protein, raw?.fats];
+            if (typeof raw?.food_name !== "string" || !raw.food_name.trim() ||
+                raw.source === "vision_estimate" || !values.every(isNutrient) ||
+                (raw.source !== "barcode" && values.every(value => Number(value) === 0))) {
+                throw new Error("INCOMPLETE_MEAL");
+            }
             const validMealTypes = new Set(["breakfast", "am_snack", "lunch", "pm_snack", "dinner"]);
             return {
-                food_name: String(raw.food_name || "Γεύμα").slice(0, 80),
+                food_name: raw.food_name.trim().slice(0, 80),
                 calories: roundNumber(raw.calories),
                 carbs: roundNumber(raw.carbs),
                 protein: roundNumber(raw.protein),
                 fats: roundNumber(raw.fats),
-                nutri_score: Math.min(10, Math.max(1, roundNumber(raw.nutri_score || 5))),
-                review: String(raw.review || "Το γεύμα αναλύθηκε επιτυχώς.").slice(0, 220),
+                nutri_score: isNutrient(raw.nutri_score) ? Math.min(10, Math.max(1, roundNumber(raw.nutri_score))) : null,
+                review: String(raw.review || "").slice(0, 220),
                 meal_type: validMealTypes.has(raw.meal_type) ? raw.meal_type : "lunch",
                 vision_source: raw.source || "ai"
             };
@@ -2236,6 +2283,11 @@
             const msg = error?.message || "";
             const isEl = (lang || currentLang) === "el";
 
+            if (msg === "INCOMPLETE_MEAL") return isEl
+                ? "Ανεπαρκή στοιχεία για το γεύμα. Δεν αποθηκεύτηκε τίποτα."
+                : "Incomplete meal details. Nothing has been saved.";
+            if (msg === "PRODUCT_NOT_FOUND") return isEl ? "Δεν βρέθηκε προϊόν." : "No product found for this barcode.";
+            if (msg === "DAILY_LIMIT") return isEl ? "Έφτασες το ημερήσιο όριο." : "Daily limit reached.";
             if (isSupabaseRlsError(error)) {
                 return isEl
                     ? "Σφάλμα αποθήκευσης. Δοκίμασε ξανά."
@@ -2307,6 +2359,7 @@
                         });
                         const result = await response.json();
 
+                        if (result.error?.code === "RATE_LIMIT_EXCEEDED") throw new Error("DAILY_LIMIT");
                         if (!response.ok || result.error) {
                             const message = result.error?.message || `Gemini request failed (${response.status})`;
                             throw new Error(message);
@@ -2326,11 +2379,11 @@
         }
 
         function renderMealResult(foodData, source = "photo") {
-            pendingMeal = { foodData, source };
+            pendingMeal = { foodData, source, owner: currentUser?.id };
             $("scan-card")?.after($("meal-result"));
             setText("result-food", foodData.food_name);
             setText("result-review", foodData.review);
-            setText("result-score", foodData.nutri_score);
+            setText("result-score", foodData.nutri_score ?? "—");
             setText("result-calories", foodData.calories);
             setText("result-carbs", `${foodData.carbs}g`);
             setText("result-protein", `${foodData.protein}g`);
@@ -2355,6 +2408,11 @@
         }
 
         function discardPendingMeal() {
+            if (savingMeal) return;
+            if (pendingMeal?.entrySaved) {
+                setMessage("scan-message", localText("Το γεύμα καταγράφηκε. Πάτησε ξανά προσθήκη για συγχρονισμό.", "Meal recorded. Press Add again to sync."), "warning");
+                return;
+            }
             pendingMeal = null;
             $("meal-result").classList.add("hidden");
             clearBarcodeFields();
@@ -2363,87 +2421,110 @@
         }
 
         async function confirmPendingMeal() {
-            if (!pendingMeal) {
-                setMessage("scan-message", "Scan or look up a food first.", "warning");
-                return;
-            }
-
+            if (savingMeal || scanning || !pendingMeal || !currentUser || pendingMeal.owner !== currentUser.id) return;
+            const draft = pendingMeal;
             const button = $("confirm-meal-btn");
-            button.disabled = true;
-            setMessage("scan-message", "Saving meal to your log...");
-            const source = pendingMeal.source;
-
+            savingMeal = button.disabled = true;
+            setScanBusy(false);
+            setMessage("scan-message", localText("Αποθήκευση γεύματος…", "Saving meal to your log..."));
             try {
-                await saveMeal(pendingMeal.foodData, pendingMeal.source);
+                await saveMeal(draft.foodData, draft.source, draft);
+                if (pendingMeal !== draft) return;
                 pendingMeal = null;
                 $("meal-result").classList.add("hidden");
                 clearBarcodeFields();
-                setMessage("scan-message", "Meal saved to today's tracker.", "success");
-                if (source === "barcode") setMessage("barcode-message", "Packaged food saved.", "success");
+                setMessage("scan-message", localText("Το γεύμα αποθηκεύτηκε.", "Meal saved to your log."), "success");
+                if (draft.source === "barcode") setMessage("barcode-message", "", "success");
             } catch (error) {
-                console.error(error);
-                setMessage("scan-message", userFriendlyError(error), "error");
-                setMessage("barcode-message", userFriendlyError(error), "error");
+                if (pendingMeal !== draft) return;
+                const msg = draft.entrySaved
+                    ? localText("Το γεύμα καταγράφηκε. Πάτησε ξανά προσθήκη για συγχρονισμό.", "Meal recorded. Press Add again to sync.")
+                    : userFriendlyError(error);
+                setMessage("scan-message", msg, "error");
+                if (draft.source === "barcode") setMessage("barcode-message", msg, "error");
             } finally {
-                button.disabled = false;
+                savingMeal = button.disabled = false;
+                setScanBusy(false);
             }
         }
 
-        async function saveMeal(foodData, source = "photo") {
+        function newEntryId() {
+            // Negative safe integers avoid the existing positive bigint sequence.
+            // One ID per draft, retained across retries including lost responses.
+            const words = crypto.getRandomValues(new Uint32Array(2));
+            return -1 - (words[0] & 0xfffff) * 4294967296 - words[1];
+        }
+
+        async function saveMeal(foodData, source = "photo", draft = {}) {
             if (!currentUser) throw new Error("Please login before saving a meal.");
-
-            const today = todayIsoDate();
-            const { error: entryError } = await mySupabase.from("food_entries").insert([{
-                user_id: currentUser.id,
-                food_name: foodData.food_name,
-                calories: foodData.calories,
-                carbs: foodData.carbs,
-                protein: foodData.protein,
-                fats: foodData.fats,
-                nutri_score: foodData.nutri_score,
-                review: foodData.review,
-                meal_type: foodData.meal_type,
-                log_date: today,
-                source
-            }]);
-            if (entryError) throw entryError;
-
-            const { data: existingDay } = await mySupabase
-                .from("daily_nutrition")
-                .select("*")
-                .eq("user_id", currentUser.id)
-                .eq("log_date", today)
-                .maybeSingle();
-
-            if (existingDay) {
-                const updatedDay = {
-                    total_calories: roundNumber(existingDay.total_calories) + foodData.calories,
-                    total_carbs: roundNumber(existingDay.total_carbs) + foodData.carbs,
-                    total_protein: roundNumber(existingDay.total_protein) + foodData.protein,
-                    total_fats: roundNumber(existingDay.total_fats) + foodData.fats,
-                    meal_count: roundNumber(existingDay.meal_count) + 1
-                };
-                const { error } = await mySupabase.from("daily_nutrition").update(updatedDay).eq("id", existingDay.id);
-                if (error) throw error;
-                todayTotals = { ...existingDay, ...updatedDay };
-            } else {
-                todayTotals = {
-                    user_id: currentUser.id,
-                    log_date: today,
-                    total_calories: foodData.calories,
-                    total_carbs: foodData.carbs,
-                    total_protein: foodData.protein,
-                    total_fats: foodData.fats,
-                    meal_count: 1,
-                    calorie_goal: userCalorieGoal
-                };
-                const { error } = await mySupabase.from("daily_nutrition").insert([todayTotals]);
-                if (error) throw error;
-                await updateStreakForNewLogDay();
+            const userId = currentUser.id;
+            const owner = authEpoch;
+            draft.id ??= newEntryId();
+            draft.date ??= todayIsoDate();
+            const row = {
+                id: draft.id, user_id: userId, log_date: draft.date, source,
+                food_name: foodData.food_name, calories: foodData.calories,
+                carbs: foodData.carbs, protein: foodData.protein, fats: foodData.fats,
+                nutri_score: foodData.nutri_score, review: foodData.review, meal_type: foodData.meal_type
+            };
+            if (!draft.entrySaved) {
+                const { error } = await mySupabase.from("food_entries").insert([row]);
+                if (error) {
+                    if (error.code !== "23505" || owner !== authEpoch) throw error;
+                    const existing = checked(await mySupabase.from("food_entries").select("*")
+                        .eq("user_id", userId).eq("id", row.id).maybeSingle());
+                    if (!existing || Object.keys(row).some(key => existing[key] !== row[key])) throw error;
+                }
+                draft.entrySaved = true;
             }
 
-            renderTotals(todayTotals);
-            if (historyLoaded) loadHistory();
+            // Recompute from the log. Replaying a write must never add the same nutrients twice.
+            // Read the day first and compare its previous count at write time to detect concurrent adds.
+            for (let attempt = 0; attempt < 4; attempt++) {
+                if (owner !== authEpoch) return;
+                const day = checked(await mySupabase.from("daily_nutrition").select("*")
+                    .eq("user_id", userId).eq("log_date", draft.date).maybeSingle());
+                if (owner !== authEpoch) return;
+                const result = await mySupabase.from("food_entries")
+                    .select("id,calories,carbs,protein,fats", { count: "exact" })
+                    .eq("user_id", userId).eq("log_date", draft.date);
+                const entries = checked(result);
+                if (owner !== authEpoch) return;
+                if (!entries?.some(e => e.id === row.id) ||
+                    (result.count != null && result.count !== entries.length) ||
+                    (day && day.meal_count > entries.length)) throw new Error("Incomplete day");
+                const summary = { meal_count: entries.length, calorie_goal: draft.date === todayIsoDate()
+                    ? userCalorieGoal : (day?.calorie_goal || userCalorieGoal) };
+                for (const key of ["calories", "carbs", "protein", "fats"]) {
+                    summary["total_" + key] = entries.reduce((sum, e) => sum + Number(e[key] ?? 0), 0);
+                }
+                if (day) {
+                    let update = mySupabase.from("daily_nutrition").update(summary)
+                        .eq("user_id", userId).eq("id", day.id);
+                    update = day.meal_count == null ? update.is("meal_count", null) : update.eq("meal_count", day.meal_count);
+                    const written = checked(await update.select("id").maybeSingle());
+                    if (!written) continue;
+                } else {
+                    const { error } = await mySupabase.from("daily_nutrition").insert([{
+                        user_id: userId, log_date: draft.date, ...summary
+                    }]);
+                    if (error?.code === "23505") continue;
+                    if (error) throw error;
+                }
+                if (owner !== authEpoch) return;
+                if (draft.date === todayIsoDate()) {
+                    loadedDate = draft.date;
+                    todayTotals = sanitizeDayRow(summary, userCalorieGoal);
+                    renderTotals();
+                }
+                if (historyLoaded || currentTab === "history") loadHistory();
+                if (summary.meal_count === 1) {
+                    try { await updateStreakForNewLogDay(); }
+                    catch { /* A streak refresh cannot undo a confirmed meal. */ }
+                }
+                return;
+            }
+            throw new Error("Day changed during sync");
         }
 
         function requirePremiumFeature(messageTarget) {
@@ -2457,52 +2538,64 @@
             return String(value || "").replace(/\D/g, "");
         }
 
-        function getOpenFoodFactsNutriment(nutriments, key) {
-            return roundNumber(nutriments?.[`${key}_serving`] ?? nutriments?.[`${key}_100g`] ?? nutriments?.[key]);
+        function isNutrient(value) {
+            return (typeof value === "number" || (typeof value === "string" && value.trim() !== "")) &&
+                Number.isFinite(Number(value)) && Number(value) >= 0;
         }
 
         function fillBarcodeFields(product) {
-            const productName = product?.product_name || product?.generic_name || "";
-            const calories100g = roundNumber(product?.nutriments?.["energy-kcal_100g"]);
-
-            setText("barcode-product-name", "");
-            setText("barcode-product-calories", "");
-            $("barcode-product-name").value = productName;
-            $("barcode-product-calories").value = calories100g ? `${calories100g} kcal / 100g` : "Calories not listed";
+            const amount = product?.nutriments?.["energy-kcal_100g"];
+            $("barcode-product-name").value = product?.product_name || product?.generic_name || "";
+            $("barcode-product-calories").value = isNutrient(amount)
+                ? `${roundNumber(amount)} kcal / 100g` : localText("Χωρίς τιμή ανά 100 g", "No value per 100 g");
         }
 
         function mealFromOpenFoodFactsProduct(product) {
-            const nutriments = product?.nutriments || {};
-            const grade = String(product?.nutrition_grades || "c").toLowerCase();
+            const n = product?.nutriments || {};
+            const keys = ["energy-kcal", "carbohydrates", "proteins", "fat"];
+            // Pick one basis for the entire meal. Unknown values never silently become zero.
+            const units = ["serving", "100g"];
+            const basis = units.find(unit => keys.every(key => isNutrient(n[key + "_" + unit])))
+                || units.reverse().find(unit => isNutrient(n["energy-kcal_" + unit]));
+            if (!basis) throw new Error("INCOMPLETE_MEAL");
+            const [calories, carbs, protein, fats] = keys.map(key => n[key + "_" + basis]);
+            const amount = basis === "100g" ? "100 g" : product.serving_size || localText("1 μερίδα", "1 serving");
+            const grade = String(product.nutrition_grades || "").toLowerCase();
             const scoreMap = { a: 9, b: 8, c: 6, d: 4, e: 2 };
-            const name = product?.product_name || product?.generic_name || "Packaged food";
-            const brand = product?.brands ? `${product.brands} · ` : "";
-
-            return normalizeMeal({
-                food_name: name,
-                calories: getOpenFoodFactsNutriment(nutriments, "energy-kcal"),
-                carbs: getOpenFoodFactsNutriment(nutriments, "carbohydrates"),
-                protein: getOpenFoodFactsNutriment(nutriments, "proteins"),
-                fats: getOpenFoodFactsNutriment(nutriments, "fat"),
-                nutri_score: scoreMap[grade] || 5,
-                review: `${brand}Nutrition data came from Open Food Facts. Check the package label if values look incomplete.`,
+            return {
+                food_name: product.product_name || product.generic_name,
+                calories, carbs, protein, fats, source: "barcode",
+                nutri_score: scoreMap[grade],
+                review: `${amount} · Open Food Facts. ${localText("Έλεγξε την ετικέτα.", "Check the package label.")}`,
                 meal_type: "lunch"
-            });
+            };
+        }
+
+        function canStartScan() {
+            if (scanning || savingMeal) return false;
+            if (!pendingMeal?.entrySaved) return true;
+            setMessage("scan-message", localText("Πάτησε προσθήκη για να ολοκληρωθεί ο συγχρονισμός.", "Press Add to finish syncing the current meal."), "warning");
+            return false;
         }
 
         async function lookupBarcode(barcode) {
             if (!requirePremiumFeature("barcode-message")) return;
 
+            if (!canStartScan()) return;
+            const owner = authEpoch;
             const cleanCode = cleanBarcode(barcode);
+            pendingMeal = null;
+            $("meal-result").classList.add("hidden");
+            clearBarcodeFields();
+            $("barcode-input").value = cleanCode;
+            setMessage("scan-message", T().scanSubtitle);
             if (cleanCode.length < 8) {
                 setMessage("barcode-message", "Enter a valid barcode number.", "warning");
                 return;
             }
 
             setScanBusy(true);
-            setMessage("barcode-message", "Looking up packaged food...");
-            pendingMeal = null;
-            $("meal-result").classList.add("hidden");
+            setMessage("barcode-message", localText("Αναζήτηση προϊόντος…", "Looking up packaged food..."));
 
             try {
                 const response = await fetch(`${OPEN_FOOD_FACTS_URL}/${encodeURIComponent(cleanCode)}.json`, {
@@ -2514,12 +2607,10 @@
                 });
                 const data = await response.json();
 
-                if (!response.ok || data.status !== 1 || !data.product) {
-                    throw new Error("No product found for this barcode.");
-                }
-
+                if (owner !== authEpoch) return;
+                if (!response.ok || data.status !== 1 || !data.product) throw new Error("PRODUCT_NOT_FOUND");
+                const foodData = normalizeMeal(mealFromOpenFoodFactsProduct(data.product));
                 fillBarcodeFields(data.product);
-                const foodData = mealFromOpenFoodFactsProduct(data.product);
                 renderMealResult(foodData, "barcode");
                 if (data.product.image_url) {
                     $("image-preview").src = data.product.image_url;
@@ -2528,8 +2619,7 @@
                 setMessage("barcode-message", "Product found. Press Add to log only if you ate it.", "success");
                 setMessage("scan-message", "Barcode result ready. Nothing has been saved yet.", "success");
             } catch (error) {
-                console.error(error);
-                setMessage("barcode-message", userFriendlyError(error), "error");
+                if (owner === authEpoch) setMessage("barcode-message", userFriendlyError(error), "error");
             } finally {
                 setScanBusy(false);
             }
@@ -2540,7 +2630,7 @@
         }
 
         async function startBarcodeScanner() {
-            if (!requirePremiumFeature("barcode-message")) return;
+            if (!canStartScan() || !requirePremiumFeature("barcode-message")) return;
             if (!("BarcodeDetector" in window) || !navigator.mediaDevices?.getUserMedia) {
                 setMessage("barcode-message", "This browser cannot scan barcodes directly. Type the barcode number instead.", "warning");
                 return;
@@ -2600,38 +2690,11 @@
             return data || [];
         }
 
-        function buildFallbackAdvice(entries, totals) {
-            const consumed = roundNumber(totals.total_calories);
-            const goal = roundNumber(totals.calorie_goal || userCalorieGoal) || userCalorieGoal;
-            const protein = roundNumber(totals.total_protein);
-            const carbs = roundNumber(totals.total_carbs);
-            const fats = roundNumber(totals.total_fats);
-
-            if (!entries.length) {
-                return currentLang === "el"
-                    ? "Καταχώρισε τουλάχιστον ένα γεύμα σήμερα ώστε ο coach να σου δώσει χρήσιμες συμβουλές. Ξεκίνα με ένα γεύμα πλούσιο σε πρωτεΐνη και πρόσθεσε λαχανικά ή φρούτα για φυτικές ίνες."
-                    : "Log at least one meal today so your coach can give useful advice. Start with a protein-rich meal and add vegetables or fruit for fiber.";
-            }
-
-            const remaining = Math.max(0, goal - consumed);
-            const proteinHint = currentLang === "el"
-                ? (protein < 60
-                    ? "Η πρωτεΐνη είναι λίγο χαμηλή — το επόμενο γεύμα σου μπορεί να περιλαμβάνει αυγά, γιαούρτι, κοτόπουλο, ψάρι, τόφου ή όσπρια."
-                    : "Η πρωτεΐνη είναι σε καλό επίπεδο σήμερα — διατήρησε ισορροπία στο επόμενο γεύμα αντί να προσθέσεις απλώς θερμίδες.")
-                : (protein < 60
-                    ? "Protein is still a bit low, so your next meal could include eggs, yogurt, chicken, fish, tofu, or legumes."
-                    : "Protein looks decent today, so keep the next meal balanced rather than simply adding more calories.");
-            const balanceHint = currentLang === "el"
-                ? (carbs > fats * 3
-                    ? "Οι υδατάνθρακες υπερέχουν σήμερα — συνδύασε το επόμενο γεύμα με πρωτεΐνη ή υγιεινά λιπαρά για καλύτερη πέψη."
-                    : "Η ισορροπία μακροθρεπτικών δείχνει καλά — εστίασε σε ολικής άλεσης τρόφιμα και ενυδάτωση για το υπόλοιπο της ημέρας.")
-                : (carbs > fats * 3
-                    ? "Carbs are leading today; pair the next carb-heavy food with protein or healthy fats to slow digestion."
-                    : "Your macro balance looks workable; focus on whole foods and hydration for the rest of the day.");
-
-            return currentLang === "el"
-                ? `Έχεις καταχωρίσει ${entries.length} γεύμα${entries.length === 1 ? "" : "τα"} και σου απομένουν περίπου ${remaining} kcal. ${proteinHint} ${balanceHint}`
-                : `You have logged ${entries.length} meal${entries.length === 1 ? "" : "s"} and have about ${remaining} kcal remaining. ${proteinHint} ${balanceHint}`;
+        function buildFallbackAdvice(entries) {
+            return localText(
+                `Η υπηρεσία AI δεν είναι διαθέσιμη. Καταχωρίσεις σήμερα: ${entries.length}.`,
+                `AI is unavailable. Meals recorded today: ${entries.length}.`
+            );
         }
 
         // ── APPLE COACH STATE (visual only, no voice) ───────────────────────────
@@ -2731,6 +2794,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                 return;
             }
 
+            const owner = authEpoch;
             const button = $("coach-btn");
             button.disabled = true;
             setAppleState("thinking");
@@ -2738,7 +2802,18 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
 
             try {
                 const entries = await getTodayFoodEntries();
+                if (owner !== authEpoch) return;
+                if (loadedDate !== todayIsoDate() || pendingMeal?.entrySaved) {
+                    setAppleState("idle");
+                    setMessage("coach-message", localText("Πρώτα συγχρόνισε τα γεύματα της ημέρας.", "Sync today's log first."), "warning");
+                    return;
+                }
                 const totals = todayTotals || {};
+                if (!profileData.age || profileData.age < 18 || !entries.length) {
+                    renderCoachAdvice(localText(`Καταχωρίσεις σήμερα: ${entries.length}.`, `Meals recorded today: ${entries.length}.`));
+                    setMessage("coach-message", "", "muted");
+                    return;
+                }
                 let advice;
 
                 try {
@@ -2748,6 +2823,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                     advice = buildFallbackAdvice(entries, totals);
                 }
 
+                if (owner !== authEpoch) return;
                 renderCoachAdvice(advice);
                 setMessage("coach-message", "Sunny has something to say!", "success");
             } catch (error) {
@@ -2760,7 +2836,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
         }
 
         async function updateStreakForNewLogDay() {
-            await checkAndRefreshStreak(currentStreak);
+            await checkAndRefreshStreak(currentStreak, actualAppleStage);
         }
 
         // Sunny's growth stages — tied to streak length, with partial penalty on breaks
@@ -2898,7 +2974,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
 
         async function checkAndRefreshStreak(profileStreak, profileAppleStage) {
             const today = todayIsoDate();
-
+            const owner = authEpoch;
             const from = addDaysIsoDate(today, -400);
             const { data: logs, error: logsError } = await mySupabase
                 .from("daily_nutrition")
@@ -2909,6 +2985,8 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                 .order("log_date", { ascending: false });
 
 
+            if (owner !== authEpoch) return;
+            if (logsError) throw logsError;
             const prevStreak = profileStreak || 0;
             const prevStage = profileAppleStage ?? targetStageForStreak(prevStreak);
 
@@ -3084,18 +3162,23 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                 return;
             }
 
+            if (!canStartScan()) return;
+            const owner = authEpoch;
             setScanBusy(true);
-            setMessage("scan-message", "Analyzing your meal...");
+            clearBarcodeFields();
+            setMessage("scan-message", localText("Ανάλυση γεύματος…", "Analyzing your meal..."));
             pendingMeal = null;
             $("meal-result").classList.add("hidden");
 
             try {
                 const dataUrl = await fileToDataUrl(file);
+                if (owner !== authEpoch) return;
                 $("image-preview").src = dataUrl;
                 $("preview-wrap").style.display = "block";
                 const base64Data = dataUrl.split(",")[1];
 
                 const { data: sessionData } = await mySupabase.auth.getSession();
+                if (owner !== authEpoch) return;
                 const accessToken = sessionData?.session?.access_token;
                 if (!accessToken) throw new Error("You must be logged in to use AI features.");
 
@@ -3112,8 +3195,10 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                     })
                 });
                 const rawResult = await response.json();
+                if (owner !== authEpoch) return;
 
-                if (!response.ok || rawResult.error) {
+                if (rawResult?.error?.code === "RATE_LIMIT_EXCEEDED") throw new Error("DAILY_LIMIT");
+                if (!response.ok || rawResult?.error) {
                     throw new Error(rawResult.error?.message || `Food scan failed (${response.status})`);
                 }
 
@@ -3121,16 +3206,15 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                 renderMealResult(foodData);
                 setMessage("scan-message", "Meal analyzed. Press Add to log only if you ate it.", "success");
             } catch (error) {
-                console.error(error);
-                setMessage("scan-message", userFriendlyError(error), "error");
+                if (owner === authEpoch) setMessage("scan-message", userFriendlyError(error), "error");
             } finally {
                 setScanBusy(false);
             }
         }
 
         function requestAccountDeletion() {
-            const confirmed = confirm("Delete account and nutrition data? This action cannot be undone.");
-            if (confirmed) alert("Request received. Connect this button to your backend deletion flow before production.");
+            alert(localText("Η διαγραφή λογαριασμού δεν είναι ακόμη διαθέσιμη. Δεν υποβλήθηκε αίτημα.",
+                "Account deletion is not available yet. No request was submitted."));
         }
 
         // ── THEME ─────────────────────────────────────────────────────────────
@@ -3182,6 +3266,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                 return;
             }
 
+            const epoch = ++historyEpoch;
             // Show skeleton cards instead of a plain "loading" text
             setMessage("history-message", "");
             $("history-list").innerHTML = Array.from({ length: 3 }, () => `
@@ -3205,6 +3290,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                     .order("log_date", { ascending: false })
                     .limit(30);
 
+                if (epoch !== historyEpoch) return;
                 if (daysError) throw daysError;
 
                 if (!days || days.length === 0) {
@@ -3224,6 +3310,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                     .in("log_date", dates)
                     .order("created_at", { ascending: true });
 
+                if (epoch !== historyEpoch) return;
                 if (entriesError) throw entriesError;
 
                 // Group entries by date
@@ -3236,7 +3323,8 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                 renderHistoryList(days, entriesByDate);
                 historyLoaded = true;
             } catch (error) {
-                console.error(error);
+                if (epoch !== historyEpoch) return;
+                $("history-list").innerHTML = "";
                 setMessage("history-message", currentLang === "el" ? "Σφάλμα κατά τη φόρτωση. Δοκίμασε ξανά." : "Error loading history. Please try again.", "error");
             } finally {
                 $("history-refresh-btn").disabled = false;
@@ -3257,9 +3345,13 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
             return "var(--amber)";
         }
 
+        function historyText(value) {
+            return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+        }
+
         function renderHistoryList(days, entriesByDate) {
             $("history-list").innerHTML = days.map((day) => {
-                const goal = userCalorieGoal;
+                const goal = day.log_date === todayIsoDate() ? userCalorieGoal : roundNumber(day.calorie_goal) || userCalorieGoal;
                 const consumed = roundNumber(day.total_calories);
                 const pct = Math.min(100, Math.max(0, (consumed / goal) * 100));
                 const barColor = getCalorieBarColor(consumed, goal);
@@ -3271,8 +3363,8 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                     : dayEntries.map((entry) => `
                         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;background:var(--bg-card2);border:1px solid var(--border);border-radius:14px;padding:12px;">
                             <div style="min-width:0;flex:1;">
-                                <p style="font-size:13px;font-weight:600;color:var(--text-primary);margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${entry.food_name}</p>
-                                <p style="font-size:11px;color:var(--text-tertiary);margin:3px 0 0;">${MEAL_TYPE_LABELS[entry.meal_type] || entry.meal_type || (currentLang === 'el' ? "Γεύμα" : "Meal")}</p>
+                                <p style="font-size:13px;font-weight:600;color:var(--text-primary);margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${historyText(entry.food_name)}</p>
+                                <p style="font-size:11px;color:var(--text-tertiary);margin:3px 0 0;">${MEAL_TYPE_LABELS[entry.meal_type] || (currentLang === 'el' ? "Γεύμα" : "Meal")}</p>
                                 <div style="display:flex;gap:12px;margin-top:6px;">
                                     <span style="font-size:11px;color:var(--text-secondary);">${roundNumber(entry.carbs)}g carbs</span>
                                     <span style="font-size:11px;color:var(--green);">${roundNumber(entry.protein)}g protein</span>
@@ -3282,7 +3374,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                             <div style="flex-shrink:0;text-align:right;">
                                 <p style="font-size:15px;font-weight:700;color:var(--text-primary);margin:0;">${roundNumber(entry.calories)}</p>
                                 <p style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-tertiary);margin:2px 0 0;">kcal</p>
-                                ${entry.nutri_score ? `<p style="font-size:10px;color:var(--green);margin:4px 0 0;">${entry.nutri_score}/10</p>` : ""}
+                                ${entry.nutri_score ? `<p style="font-size:10px;color:var(--green);margin:4px 0 0;">${roundNumber(entry.nutri_score)}/10</p>` : ""}
                             </div>
                         </div>
                     `).join("");
@@ -3314,7 +3406,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                                 </div>
                             </summary>
                             <div style="padding:12px 16px 16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
-                                <p style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-tertiary);margin:0 0 4px;">Γεύματα</p>
+                                <p style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-tertiary);margin:0 0 4px;">${T().historyMeals}</p>
                                 ${entriesHtml}
                             </div>
                         </details>
@@ -3333,7 +3425,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
 
         function calculateBMR() {
             const { gender, age, height_cm, weight_kg, activity_level, goal_type } = profileData;
-            if (!gender || !age || !height_cm || !weight_kg || !activity_level) return null;
+            if (!gender || !age || age < 18 || !height_cm || !weight_kg || !activity_level) return null;
 
             let bmr = gender === "male"
                 ? 10 * weight_kg + 6.25 * height_cm - 5 * age + 5
@@ -3380,26 +3472,24 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
             });
         }
 
-        async function saveProfileDetails() {
-            const btn = $("save-profile-btn");
+        function readProfileFields() {
             const msg = $("profile-message");
-            const errorMsg = currentLang === "el" ? "Σφάλμα αποθήκευσης." : "Error saving.";
+            const read = id => $(id).validity?.badInput ? NaN : String($(id).value).trim() === "" ? null : Number($(id).value);
+            const age = read("profile-age");
+            const height = read("profile-height");
+            const weight = read("profile-weight");
 
-            const age = parseInt($("profile-age").value);
-            const height = parseFloat($("profile-height").value);
-            const weight = parseFloat($("profile-weight").value);
-
-            if (age && (age < 10 || age > 100)) {
+            if (age !== null && (!Number.isInteger(age) || age < 10 || age > 100)) {
                 msg.style.color = "var(--red)";
                 msg.textContent = currentLang === "el" ? "Μη έγκυρη ηλικία." : "Invalid age.";
                 return;
             }
-            if (height && (height < 100 || height > 250)) {
+            if (height !== null && (!Number.isFinite(height) || height < 100 || height > 250)) {
                 msg.style.color = "var(--red)";
                 msg.textContent = currentLang === "el" ? "Μη έγκυρο ύψος." : "Invalid height.";
                 return;
             }
-            if (weight && (weight < 30 || weight > 300)) {
+            if (weight !== null && (!Number.isFinite(weight) || weight < 30 || weight > 300)) {
                 msg.style.color = "var(--red)";
                 msg.textContent = currentLang === "el" ? "Μη έγκυρο βάρος." : "Invalid weight.";
                 return;
@@ -3407,7 +3497,15 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
 
             profileData.age = age || null;
             profileData.height_cm = height || null;
-            profileData.weight_kg = weight || null;
+            profileData.weight_kg = weight;
+            return true;
+        }
+
+        async function saveProfileDetails() {
+            if (!readProfileFields()) return;
+            const btn = $("save-profile-btn");
+            const msg = $("profile-message");
+            const errorMsg = localText("Σφάλμα αποθήκευσης.", "Error saving.");
 
             if (!currentUser) {
                 msg.style.color = "var(--red)";
@@ -3484,8 +3582,14 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
         }
 
         async function recalculateCalorieGoal() {
-            const result = calculateBMR();
+            if (!readProfileFields()) return;
             const msg = $("profile-message");
+            if (profileData.age && profileData.age < 18) {
+                msg.style.color = "var(--amber)";
+                msg.textContent = localText("Ο αυτόματος υπολογισμός είναι διαθέσιμος μόνο για ενηλίκους.", "Automatic calculation is available for adults only.");
+                return;
+            }
+            const result = calculateBMR();
 
             if (!result) {
                 msg.style.color = "var(--amber)";
@@ -3495,6 +3599,16 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                 return;
             }
 
+            if (!currentUser) return;
+            const owner = authEpoch;
+            try {
+                checked(await mySupabase.from("profiles").upsert({ id: currentUser.id, calorie_goal: result }, { onConflict: "id" }));
+            } catch {
+                msg.style.color = "var(--red)";
+                msg.textContent = localText("Σφάλμα αποθήκευσης.", "Error saving.");
+                return;
+            }
+            if (owner !== authEpoch) return;
             userCalorieGoal = result;
             const goalInput = $("calorie-goal-input");
             if (goalInput) goalInput.value = result;
@@ -3502,10 +3616,6 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
             if (todayTotals) {
                 todayTotals.calorie_goal = result;
                 renderTotals(todayTotals);
-            }
-
-            if (currentUser) {
-                await mySupabase.from("profiles").upsert({ id: currentUser.id, calorie_goal: result }, { onConflict: "id" });
             }
 
             msg.style.color = "var(--green)";
@@ -3598,7 +3708,8 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
         }
 
         function applyLanguage(lang) {
-            currentLang = lang;
+            currentLang = lang === "el" ? "el" : "en";
+            document.documentElement.lang = currentLang;
             const s = T();
 
             // Meal type labels used in history
@@ -3712,6 +3823,9 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
         function setLanguage(lang) {
             localStorage.setItem("nutrisnapp_lang", lang);
             applyLanguage(lang);
+            renderTotals();
+            renderStreak(currentStreak);
+            if (currentTab === "history") loadHistory();
         }
 
         // Init language
