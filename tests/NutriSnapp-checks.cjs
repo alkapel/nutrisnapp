@@ -81,14 +81,46 @@ function database() {
       }
     };
   }
-  return {db, supabase:{createClient:() => ({auth:{onAuthStateChange(callback) { db.authEvent = callback; }}, from})}};
+  // The SQL transaction is tested separately in PostgreSQL. This models its client contract.
+  async function rpc(name,args) {
+    db.calls.push(name);
+    const offline={error:{message:'Offline'},data:null};
+    if (db.fail===name || db.fail==='all') return offline;
+    if(name==='nutri_set_goal'){
+      db.profiles[0].calorie_goal=args.p_goal;
+      for (const day of db.daily_nutrition) if(day.log_date===args.p_day)day.calorie_goal=args.p_goal;
+      return {data:args.p_goal};
+    }
+    if(name!=='nutri_log_meal') throw Error('Unexpected RPC');
+    const {p_request,p_meal,p_day}=args;
+    if(!p_request||!p_day||!p_meal.food_name)throw Error('Missing meal details');
+    const prev=db.daily_nutrition.find(d=>d.log_date===p_day);
+    const dailyWrite=prev?'daily_nutrition.update':'daily_nutrition.insert';
+    if(['daily_nutrition.select','food_entries.insert',dailyWrite].includes(db.fail))return offline;
+    if(!db.food_entries.some(r=>r.client_request_id===p_request)){
+      db.food_entries.push({...p_meal,user_id:'demo',log_date:p_day,client_request_id:p_request});
+    }
+    const items=db.food_entries.filter(r=>r.log_date===p_day);
+    const d=prev||{log_date:p_day,user_id:'demo',calorie_goal:db.profiles[0].calorie_goal};
+    d.meal_count=items.length;
+    for(const k of ['calories','carbs','protein','fats']) d['total_'+k]=items.reduce((n,r)=>n+r[k],0);
+    if(!prev)db.daily_nutrition.push(d);
+    if([dailyWrite,'food_entries.insert'].includes(db.loseResponse)){
+      db.loseResponse='';
+      return offline;
+    }
+    return {data:structuredClone(d)};
+  }
+  return {db, supabase:{createClient:() => ({auth:{onAuthStateChange(callback) { db.authEvent = callback; },
+    async getSession(){return {data:{session:{user:{id:'demo'},access_token:'fixture'}}}},
+    async signOut(){db.signedOut=true;}},from,rpc})}};
 }
 
 async function setup() {
   const ids = Object.fromEntries([...src.matchAll(/ id="([^"]+)"/g)].map(m => [m[1], element()]));
   const errors = [];
   const ctx = vm.createContext({
-    ...database(), crypto: require('node:crypto').webcrypto, performance, structuredClone, errors,
+    ...database(), crypto: require('node:crypto').webcrypto, performance, structuredClone, errors, AbortController, clearTimeout(){},
     console: {log() {}, warn() {}, error(e) { errors.push(String(e?.message || e)); }},
     document: {addEventListener() {}, documentElement:element(), getElementById:id=>ids[id],
                querySelectorAll:()=>[], querySelector:()=>null},
@@ -105,11 +137,88 @@ async function setup() {
     window.meal = normalizeMeal({food_name:'Sample', calories:310, carbs:40, protein:15, fats:10});
   `);
   if (errors.length) throw Error(errors.join(', '));
+  if (!await run('return loadedDate === todayIsoDate() && userCalorieGoal === 2100 && isPremiumUser;'))
+    throw Error('Fixture profile failed to initialize');
   return run;
 }
 
 // Each case returns [condition, evidence]. The numeric fixtures are synthetic.
 const cases = [
+  ['Serving display agrees with the saved barcode meal',`
+    window.fetch=async()=>({ok:true,json:async()=>({status:1,product:{product_name:'Example',serving_size:'30 g',
+      nutriments:{'energy-kcal_serving':120,carbohydrates_serving:18,proteins_serving:3,fat_serving:4,'energy-kcal_100g':400,proteins_100g:10}}})});
+    await lookupBarcode('12345678');
+    const card=$('barcode-product-calories').value;await confirmPendingMeal();
+    const row=db.food_entries[0];
+    return [card==='120 kcal / 30 g' && row.calories===120 && row.serving_size==='30 g' && row.protein===3,card];`],
+  ['Profile writes keep decimals and failed writes stay visible',`
+    loadProfileFormFromData({weight_kg:71.6,age:30,height_cm:174.5});
+    await saveProfileDetails(); db.fail='profiles.upsert';
+    $('username-input').value='Other'; await saveUsername();
+    return [db.profiles[0].height_cm===174.5 && db.profiles[0].weight_kg===71.6 && userName==='Demo'
+      && $('username-message').textContent.includes('Error') && !$('save-username-btn').disabled,userName];`],
+  ['Old refresh cannot overwrite a more recent meal',`
+    const original=checkAndRefreshStreak;let release,start;
+    const pending=new Promise(resolve=>release=resolve);
+    const started=new Promise(resolve=>start=resolve);
+    checkAndRefreshStreak=async(...args)=>{checkAndRefreshStreak=original;start();await pending;return original(...args)};
+    const load=loadUserData();await started;await saveMeal(meal);release();await load;
+    return [todayTotals.total_calories===310 && todayTotals.meal_count===1,todayTotals.total_calories];`],
+  ['A delayed barcode result cannot follow a logout',`
+    let release;window.fetch=()=>new Promise(resolve=>release=resolve);
+    const lookup=lookupBarcode('12345678');await db.authEvent('SIGNED_OUT',null);
+    release({ok:true,json:async()=>({status:1,product:{product_name:'old',nutriments:{'energy-kcal_100g':120,proteins_100g:4,fat_100g:4,carbohydrates_100g:17}}})});
+    await lookup;return [!currentUser&&!pendingMeal&&!$('barcode-product-name').value&&!scanning,scanning];`],
+  ['Barcode camera stops before lookup and concurrent scans stay blocked',`
+    let stopped=false;let busy=false;let looked=false;
+    window.BarcodeDetector=class { async detect(){busy=!canStartScan();return [{rawValue:'12345678'}]} };
+    window.navigator={mediaDevices:{getUserMedia:async()=>({getTracks:()=>[{stop(){stopped=true}}]})}};
+    document.createElement=()=>({play:async()=>{},remove(){}});
+    window.fetch=async()=>{looked=stopped;return {ok:true,json:async()=>({status:0})}};
+    await startBarcodeScanner();return [looked && busy && canStartScan(),{looked,busy}];`],
+  ['Ambiguous server response leaves a retryable draft',`
+    mySupabase.rpc=async()=>({data:{log_date:todayIsoDate()}});
+    renderMealResult(meal);await confirmPendingMeal();
+    return [!!pendingMeal?.id && !savingMeal && todayTotals.total_calories===0,!!pendingMeal];`],
+  ['Rejected Premium code never unlocks the profile',`
+    db.profiles[0].subscription_status='free';await loadUserData();
+    $('premium-code-input').value='fixture';
+    window.fetch=async()=>({ok:false,status:400,json:async()=>({error:{code:'INVALID_CODE'}})});
+    await redeemPremiumCode();return [!isPremiumUser && $('premium-code-message').textContent===T().premiumCodeLocked,isPremiumUser];`],
+  ['Greek mode keeps scan feedback in Greek',`
+    setLanguage('el');await lookupBarcode('123');const msg=$('barcode-message').textContent;
+    return [msg.includes('έγκυρο') && $('ui-streak-progress-label').textContent.includes('κύκλο'),msg];`],
+  ['Declining account deletion makes no request',`
+    window.confirm=()=>false; let called=false;window.fetch=()=>{called=true};
+    await requestAccountDeletion();return [!called && !db.signedOut,called];`],
+  ['Confirmed deletion signs out only after server success',`
+    window.confirm=()=>true;window.alert=()=>{};window.location={reload(){}};
+    window.fetch=async (url,options)=>({ok:true,json:async()=>({deleted:JSON.parse(options.body).confirmedUser==='demo'})});
+    await requestAccountDeletion();return [!!db.signedOut,db.signedOut];`],
+  ['Failed deletion leaves the account intact',`
+    let note='';window.confirm=()=>true;window.alert=m=>note=m;
+    window.fetch=async()=>({ok:false,status:403,json:async()=>({error:{code:'SIGN_IN_AGAIN'}})});
+    await requestAccountDeletion();return [!db.signedOut && note.includes('10'),note];`],
+  ['Promo period expires without altering existing paid plans',`
+    const later=new Date(Date.now()+3600000).toISOString();
+    const earlier=new Date(Date.now()-3600000).toISOString();
+    return [getPremiumStatus('free',later)&&!getPremiumStatus('free',earlier)&&getPremiumStatus('paid',earlier),'entitlements'];`],
+  ['Server redemption refreshes the account',`
+    db.profiles[0].subscription_status='free';await loadUserData();
+    $('premium-code-input').value='fixture';
+    window.fetch=async()=>{db.profiles[0].promo_until=new Date(Date.now()+60000).toISOString();return {ok:true,json:async()=>db.profiles[0]}};
+    await redeemPremiumCode();return [isPremiumUser && !$('premium-code-input').value,isPremiumUser];`],
+  ['Changing goal updates only today',`
+    await saveMeal(meal);db.daily_nutrition.push({log_date:'2020-04-04',calorie_goal:1900});
+    $('calorie-goal-input').value='2200';await saveCalorieGoal();
+    return [db.daily_nutrition[0].calorie_goal===2200 && db.daily_nutrition[1].calorie_goal===1900,db.daily_nutrition.map(d=>d.calorie_goal)];`],
+  ['Photo portion and barcode survive the RPC',`
+    await saveMeal({...meal,serving_size:'30 g',barcode:'12345678'},'barcode');
+    const row=db.food_entries[0];return [row.serving_size==='30 g' && row.barcode==='12345678',row.serving_size];`],
+  ['Coach request carries date and language only',`
+    let sent;window.fetch=async (url,opt)=>{sent=JSON.parse(opt.body);return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:'summary'}]}}]})}};
+    const answer=await askCoachAgent();
+    return [Object.keys(sent).sort().join(',')==='day,lang' && answer==='summary',Object.keys(sent)];`],
 
   ['Repeated clicks share one in-flight save', `
     renderMealResult(meal);
@@ -162,7 +271,7 @@ const cases = [
   ['Do not calculate adult targets for a minor', `
     loadProfileFormFromData({weight_kg:71,age:16,height_cm:174,gender:'female',activity_level:'light'});
     await recalculateCalorieGoal();
-    return [calculateBMR()===null && !db.calls.includes('profiles.upsert'),$('profile-message').textContent];`],
+    return [calculateBMR()===null && !db.calls.includes('nutri_set_goal'),$('profile-message').textContent];`],
   ['History keeps plain text intact', `
     const date=todayIsoDate();
     renderHistoryList([{log_date:date}],{[date]:[{food_name:'A & B',meal_type:'lunch'}]});
@@ -222,7 +331,7 @@ const cases = [
     return [userCalorieGoal!==old && profileData.age===45,{ageUsed:profileData.age}];`],
   ['Failed recalculation write does not display a success message', `
     loadProfileFormFromData({weight_kg:71,age:30,height_cm:174,gender:'female',activity_level:'light'});
-    db.fail='profiles.upsert'; await recalculateCalorieGoal();
+    db.fail='nutri_set_goal'; await recalculateCalorieGoal();
     const msg=$('profile-message').textContent;
     return [!!msg && !msg.includes('✓') && userCalorieGoal===2100,msg];`],
   ['Greek mode localizes goal and streak', `

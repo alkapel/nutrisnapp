@@ -1110,24 +1110,24 @@
                     <div class="space-y-2">
                         <div class="card p-4 flex items-start gap-3">
                             <span style="font-size:18px;line-height:1;">✦</span>
-                            <p style="font-size:14px;color:var(--text-secondary);line-height:1.5;">Unlimited AI scans, weekly trends, and smarter nutrition targets.</p>
+                            <p style="font-size:14px;color:var(--text-secondary);line-height:1.5;">Up to 30 AI photo scans per day.</p>
                         </div>
                         <div class="card p-4 flex items-start gap-3">
                             <span style="font-size:18px;line-height:1;">✦</span>
-                            <p style="font-size:14px;color:var(--text-secondary);line-height:1.5;">Export your food diary and track progress without guessing.</p>
+                            <p style="font-size:14px;color:var(--text-secondary);line-height:1.5;">Barcode lookup and daily summaries with Sunny.</p>
                         </div>
                     </div>
                     <div class="card p-4 space-y-3">
                         <div>
-                            <h3 style="font-size:15px;font-weight:600;color:var(--text-primary);">Test premium code</h3>
-                            <p id="premium-code-message" style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Enter your testing code to unlock Premium on this device.</p>
+                            <h3 style="font-size:15px;font-weight:600;color:var(--text-primary);">Premium code</h3>
+                            <p id="premium-code-message" style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Enter a valid code to activate Premium.</p>
                         </div>
                         <div class="grid grid-cols-[1fr_auto] gap-2">
                             <input id="premium-code-input" autocomplete="off" placeholder="Code" class="input focus-ring px-3 py-3 text-sm uppercase">
                             <button onclick="redeemPremiumCode()" class="focus-ring btn-primary rounded-[12px] px-4 text-sm">Unlock</button>
                         </div>
                     </div>
-                    <button class="focus-ring btn-primary w-full py-4 rounded-[14px] text-sm font-semibold">Start Pro Plan - €4.99</button>
+                    <button class="focus-ring btn-primary w-full py-4 rounded-[14px] text-sm font-semibold">Enter Premium code</button>
                 </section>
 
                 <section id="tab-history" class="hidden p-5 space-y-5">
@@ -1234,7 +1234,7 @@
 
                     <!-- Actions -->
                     <div class="space-y-2">
-                        <button onclick="clearPremiumCode()" class="focus-ring w-full btn-secondary py-3 rounded-[12px] text-sm font-semibold" style="color:var(--amber);">Reset Test Premium</button>
+                        <button onclick="refreshPremiumStatus()" class="focus-ring w-full btn-secondary py-3 rounded-[12px] text-sm font-semibold" style="color:var(--amber);">Refresh Premium</button>
                         <button onclick="handleLogOut()" class="focus-ring w-full btn-secondary py-3 rounded-[12px] text-sm font-semibold">Logout</button>
                         <button onclick="requestAccountDeletion()" class="focus-ring w-full py-3 rounded-[12px] text-sm font-semibold" style="background:rgba(255,59,48,.08);color:var(--red);border:1px solid rgba(255,59,48,.15);">Delete Account &amp; Data</button>
                     </div>
@@ -1360,22 +1360,22 @@
                 <div style="flex:1;overflow-y:auto;padding:4px 20px 32px;" class="no-scrollbar">
                     <!-- Privacy Policy content -->
                     <div id="legal-content-privacy" style="font-size:13.5px;line-height:1.7;color:var(--text-secondary);">
-                        <p style="color:var(--text-tertiary);font-size:12px;margin-bottom:16px;">Last updated: June 2026</p>
+                        <p style="color:var(--text-tertiary);font-size:12px;margin-bottom:16px;">Last updated December 2026</p>
 
                         <h3 class="legal-h">1. What we collect</h3>
-                        <p>When you create an account, we collect your <strong>email address</strong>, and any profile details you choose to provide (name, age, gender, height, weight, activity level, and goal). We store the <strong>food entries</strong> you log — including names, calories, macros, meal type, and photos you submit for AI scanning.</p>
+                        <p>When you create an account, we collect your <strong>email address</strong>, and any profile details you choose to provide (name, age, gender, height, weight, activity level, and goal). We store the <strong>food entries</strong> you log — including food names, nutrients, meal type, portion information and barcodes where available. We send a resized copy of each scan for processing. This version does not save that photo in your food diary.</p>
 
                         <h3 class="legal-h">2. How we use it</h3>
-                        <p>Your data is used solely to power the app's features: tracking your daily nutrition, calculating your calorie goal, showing your history, and generating personalized advice from Sunny. We do not sell your personal data to third parties.</p>
+                        <p>Your data is used solely to power the app's features: tracking your daily nutrition, calculating your calorie goal, showing your history, and showing daily summaries with Sunny. We do not sell your personal data to third parties.</p>
 
                         <h3 class="legal-h">3. Third-party services</h3>
-                        <p>We use <strong>Supabase</strong> to securely store your account and nutrition data, and <strong>Google Gemini</strong> to analyze meal photos and generate coaching advice. Barcode lookups query the public <strong>Open Food Facts</strong> database. These providers process data only as needed to deliver the relevant feature.</p>
+                        <p>We use <strong>Supabase</strong> for accounts and records. Photos go through OpenRouter to vision model providers. FatSecret receives food search terms. <strong>Open Food Facts</strong> receives barcode queries. For adult profiles, <strong>Google Gemini</strong> writes a general greeting from a fixed prompt. The diary summary is calculated within the app and Supabase. No diary or profile details are sent to Gemini. Providers may retain data under their own policies.</p>
 
                         <h3 class="legal-h">4. Data retention</h3>
-                        <p>Your data is retained for as long as your account is active. You can permanently delete your account and all associated data at any time from Settings → Delete Account & Data.</p>
+                        <p>Settings → Delete Account &amp; Data lets you confirm permanent deletion of your account and linked app records after a recent sign-in. Backups and provider logs follow separate retention schedules.</p>
 
                         <h3 class="legal-h">5. Your rights</h3>
-                        <p>You can access, correct, or delete your personal data at any time through the app's Settings. If you have questions about how your data is handled, you can reach out through the app's support channel.</p>
+                        <p>You can review your diary, update profile details in Settings and request account deletion there.</p>
 
                         <h3 class="legal-h">6. Children's privacy</h3>
                         <p>NutriSnapp is not directed at children under 16. We do not knowingly collect data from children.</p>
@@ -1386,7 +1386,7 @@
 
                     <!-- Terms of Service content -->
                     <div id="legal-content-terms" style="display:none;font-size:13.5px;line-height:1.7;color:var(--text-secondary);">
-                        <p style="color:var(--text-tertiary);font-size:12px;margin-bottom:16px;">Last updated: June 2026</p>
+                        <p style="color:var(--text-tertiary);font-size:12px;margin-bottom:16px;">Last updated December 2026</p>
 
                         <h3 class="legal-h">1. Acceptance of terms</h3>
                         <p>By creating an account and using NutriSnapp, you agree to these Terms of Service. If you do not agree, please discontinue use of the app.</p>
@@ -1401,7 +1401,7 @@
                         <p>You are responsible for maintaining the confidentiality of your account credentials and for all activity under your account. You must provide accurate information when creating your profile.</p>
 
                         <h3 class="legal-h">5. Premium subscription</h3>
-                        <p>Some features (barcode lookup, Sunny's daily coaching) require a Premium subscription. Subscription terms, pricing, and billing are presented at the time of purchase. Premium access may be revoked for violation of these terms.</p>
+                        <p>Some features (barcode lookup, Sunny's daily coaching) require a Premium subscription. This version accepts Premium codes and does not process payments. Premium access may be revoked for violation of these terms.</p>
 
                         <h3 class="legal-h">6. Acceptable use</h3>
                         <p>You agree not to misuse the app, attempt to access other users' data, reverse-engineer the service, or use it for any unlawful purpose.</p>
@@ -1428,10 +1428,17 @@
         // NOTE: The Gemini API key is NOT stored here anymore.
         // It lives server-side as a Supabase Edge Function secret (gemini-proxy).
         // See /supabase/functions/gemini-proxy/index.ts
-        const GEMINI_MODEL = "gemini-3.5-flash";
-        const GEMINI_FALLBACK_MODELS = [GEMINI_MODEL, "gemini-flash-latest", "gemini-2.5-flash"];
         const DAILY_GOAL = 2000;
         let userCalorieGoal = DAILY_GOAL;
+
+        async function writeProfile(payload) {
+            try {
+                const {error} = await mySupabase.from("profiles").upsert(payload, {onConflict:"id"});
+                return error;
+            } catch (error) {
+                return error;
+            }
+        }
 
         async function saveUsername() {
             const input = $("username-input");
@@ -1453,12 +1460,13 @@
             btn.disabled = true;
             btn.textContent = "…";
 
-            const { error } = await mySupabase
-                .from("profiles")
-                .upsert({ id: currentUser.id, username: val }, { onConflict: "id" });
+            const owner = authEpoch;
+            const error = await writeProfile({ id: currentUser.id, username: val });
 
             btn.disabled = false;
             btn.textContent = currentLang === "el" ? "Αποθήκευση" : "Save";
+            if (owner !== authEpoch) return;
+            if (!error) dataRevision++;
 
             if (error) {
                 msg.style.color = "var(--red)";
@@ -1474,16 +1482,20 @@
             setTimeout(() => { msg.textContent = ""; }, 2500);
         }
 
+        async function persistGoal(value) {
+            const result = checked(await mySupabase.rpc("nutri_set_goal", {p_day:todayIsoDate(), p_goal:value}));
+            if (result !== value) throw new Error("Goal not confirmed");
+            dataRevision++;
+        }
+
         async function saveCalorieGoal() {
             const input = $("calorie-goal-input");
             const btn   = $("save-goal-btn");
             const msg   = $("goal-message");
-            const val   = parseInt(input.value);
-            const s     = T();
-
-            if (!val || val < 500 || val > 9999) {
+            const val = Number(input.value);
+            if (!Number.isInteger(val) || val < 500 || val > 9999) {
                 msg.style.color = "var(--red)";
-                msg.textContent = currentLang === "el" ? "Εισάγαι τιμή μεταξύ 500 και 9999." : "Enter a value between 500 and 9999.";
+                msg.textContent = currentLang === "el" ? "Εισήγαγε τιμή μεταξύ 500 και 9999." : "Enter a value between 500 and 9999.";
                 return;
             }
             if (!currentUser) {
@@ -1495,12 +1507,14 @@
             btn.disabled = true;
             btn.textContent = "…";
 
-            const { error } = await mySupabase
-                .from("profiles")
-                .upsert({ id: currentUser.id, calorie_goal: val }, { onConflict: "id" });
+            const epoch = authEpoch;
+            let error;
+            try { await persistGoal(val); }
+            catch (err) { error = err; }
 
             btn.disabled = false;
             btn.textContent = currentLang === "el" ? "Αποθήκευση" : "Save";
+            if (epoch !== authEpoch) return;
 
             if (error) {
                 msg.style.color = "var(--red)";
@@ -1522,8 +1536,6 @@
         const OPEN_FOOD_FACTS_URL = "https://world.openfoodfacts.org/api/v0/product";
         const OPEN_FOOD_FACTS_USER_AGENT = "NutriSnappApp - Web - Version 1.0";
         const OAUTH_REDIRECT_URL = ""; // empty = auto-detect current URL (works for localhost AND live Vercel URL)
-        const PREMIUM_TEST_CODE = "NUTRIPRO";
-        const PREMIUM_OVERRIDE_KEY = "nutrisnapp_premium_override";
         // ── ICON SET (replaces all emoji with consistent line-style SVGs) ──────
         function appIcon(name, size = 18, color = "currentColor") {
             const icons = {
@@ -1571,6 +1583,8 @@
         let savingMeal = false;
         let scanning = false;
         let loadEpoch = 0;
+        let dataRevision = 0;
+        let cameraStream = null;
         let historyEpoch = 0;
         let authEpoch = 0;
         let loadedDate = null;
@@ -1621,35 +1635,57 @@
             }
         }
 
-        function getPremiumStatus(status) {
-            return localStorage.getItem(PREMIUM_OVERRIDE_KEY) === "true" || ["premium", "pro", "paid", "active", "savior"].includes(String(status || "").toLowerCase());
+        let promoExpiry = 0;
+        let redeeming = false;
+        let deletingAccount = false;
+
+        function getPremiumStatus(status, until) {
+            const paid = ["premium", "pro", "paid", "active", "savior"].includes(String(status || "").toLowerCase());
+            promoExpiry = paid ? 0 : Date.parse(until) || 0;
+            return paid || promoExpiry > Date.now();
         }
 
-        function applyPremiumOverride() {
-            isPremiumUser = true;
-            localStorage.setItem(PREMIUM_OVERRIDE_KEY, "true");
-            setText("settings-status", "Premium");
-            updatePremiumControls();
-        }
-
-        function redeemPremiumCode() {
-            const code = $("premium-code-input").value.trim().toUpperCase().replace(/\s+/g, "");
-            if (code !== PREMIUM_TEST_CODE) {
-                setMessage("premium-code-message", "Invalid code. Try NUTRIPRO for testing.", "error");
-                return;
+        function checkPromoExpiry() {
+            if (isPremiumUser && promoExpiry && Date.now() >= promoExpiry) {
+                isPremiumUser = false;
+                setText("settings-status", "Free");
+                updatePremiumControls();
             }
-
-            applyPremiumOverride();
-            setMessage("premium-code-message", "Premium unlocked. Barcode and Coach are now available.", "success");
-            switchTab("home");
         }
 
-        function clearPremiumCode() {
-            localStorage.removeItem(PREMIUM_OVERRIDE_KEY);
-            isPremiumUser = false;
-            setText("settings-status", "Free");
-            updatePremiumControls();
-            setMessage("premium-code-message", "Test Premium has been reset.", "warning");
+        async function redeemPremiumCode() {
+            if (!currentUser || redeeming) return;
+            const input = $("premium-code-input");
+            const code = input.value.trim();
+            if (!code) {
+                input.focus();
+                return setMessage("premium-code-message", T().premiumCodeSubtitle, "warning");
+            }
+            const epoch = authEpoch;
+            redeeming = true;
+            try {
+                const result = await callEdge("nutri-account", {action:"redeem", code});
+                if (epoch !== authEpoch) return;
+                if (!result.promo_until) throw new Error("INVALID_CODE");
+                input.value = "";
+                if (!await loadUserData() || !isPremiumUser || epoch !== authEpoch) {
+                    if (epoch === authEpoch) setMessage("premium-code-message", localText("Ο κωδικός έγινε δεκτός. Κάνε ανανέωση.", "Code redeemed. Refresh to sync."), "warning");
+                    return;
+                }
+                setMessage("premium-code-message", T().premiumCodeUnlocked, "success");
+                switchTab("home");
+            } catch (error) {
+                if (epoch === authEpoch) setMessage("premium-code-message", error.message === "INVALID_CODE"
+                    ? T().premiumCodeLocked : userFriendlyError(error), "error");
+            } finally { redeeming = false; }
+        }
+
+        async function refreshPremiumStatus() {
+            if (await loadUserData()) {
+                setText("settings-status", isPremiumUser ? "Premium ✓" : "Free ✓");
+            } else if (currentUser) {
+                setText("settings-status", localText("Αποτυχία ανανέωσης", "Refresh failed"));
+            }
         }
 
         function setPullRefreshState(state) {
@@ -1677,7 +1713,7 @@
                 if (currentTab === "history") await loadHistory();
             } catch (error) {
                 console.error(error);
-                setMessage("scan-message", "Δεν μπόρεσε να γίνει ανανέωση. Δοκίμασε ξανά.", "error");
+                setMessage("scan-message", localText("Η ανανέωση απέτυχε. Δοκίμασε ξανά.", "Refresh failed. Try again."), "error");
             } finally {
                 window.setTimeout(() => {
                     isRefreshing = false;
@@ -1781,7 +1817,9 @@
         function animateCountUp(el, from, to, duration = 600) {
             if (!el || from === to) { if (el) el.textContent = to; return; }
             const start = performance.now();
+            const owner = authEpoch;
             function tick(now) {
+                if (owner !== authEpoch) return;
                 const progress = Math.min(1, (now - start) / duration);
                 const eased = 1 - Math.pow(1 - progress, 3);
                 el.textContent = Math.round(from + (to - from) * eased);
@@ -1804,8 +1842,8 @@
             setText("ui-streak-title", getStreakTitle(currentStreak));
             setText("ui-streak-multiplier", `${localText("Επίπεδο","Level")} ${level}`);
             setText("ui-achievement-count", `${unlocked.length}/${STREAK_ACHIEVEMENTS.length}`);
-            setText("ui-achievement-count-secondary", `${unlocked.length}/${STREAK_ACHIEVEMENTS.length} unlocked`);
-            setText("ui-streak-progress-label", `${cycleProgress}/7 this cycle`);
+            setText("ui-achievement-count-secondary", `${unlocked.length}/${STREAK_ACHIEVEMENTS.length} ${localText("ξεκλείδωτα", "unlocked")}`);
+            setText("ui-streak-progress-label", `${cycleProgress}/7 ${localText("στον κύκλο", "this cycle")}`);
 
             // Play a little "tick" the moment a new day pill completes
             if (lastRenderedCycleProgress !== -1 && cycleProgress > lastRenderedCycleProgress) {
@@ -1815,9 +1853,9 @@
 
             if (nextAchievement) {
                 const daysLeft = nextAchievement.days - currentStreak;
-                setText("ui-streak-next", `${daysLeft} day${daysLeft === 1 ? "" : "s"} to ${nextAchievement.title}.`);
+                setText("ui-streak-next", currentLang === "el" ? `${daysLeft} ${daysLeft === 1 ? "μέρα" : "μέρες"} για το επόμενο επίτευγμα.` : `${daysLeft} day${daysLeft === 1 ? "" : "s"} to ${nextAchievement.title}.`);
             } else {
-                setText("ui-streak-next", "All rewards unlocked. Keep the crown.");
+                setText("ui-streak-next", localText("Ξεκλείδωσες όλα τα επιτεύγματα!", "All rewards unlocked. Keep the crown."));
             }
 
             const ring = $("ui-ring-fill");
@@ -1834,7 +1872,7 @@
                 return `
                     <div class="day-pill ${active ? "done" : ""} ${isTodayPending ? "today-pending" : ""}" style="animation-delay:${delay}s,${delay}s;">
                         <span class="${active ? "check-pop" : ""}" style="font-size:13px;font-weight:700;color:${active ? "var(--green)" : "var(--text-tertiary)"};">${active ? "✓" : day}</span>
-                        <span style="font-size:8px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:${active ? "var(--green)" : "var(--text-tertiary)"};">${active ? "done" : "day"}</span>
+                        <span style="font-size:8px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:${active ? "var(--green)" : "var(--text-tertiary)"};">${active ? localText("έγινε","done") : localText("μέρα","day")}</span>
                     </div>
                 `;
             }).join("");
@@ -1890,7 +1928,19 @@
                 loadEpoch++;
                 historyEpoch++;
                 historyLoaded = false;
+                cameraStream?.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+                actualAppleStage = 0;
+                previewStage = null;
+                lastRenderedCycleProgress = -1;
+                renderStreak(0);
+                renderAppleStage(0);
+                promoExpiry = 0;
                 pendingMeal = null;
+                $("premium-code-input").value = "";
+                if (currentTab !== "home") switchTab("home");
+                closeProfileSettings();
+                closeLegalPage();
                 loadedDate = null;
                 userName = "";
                 userCalorieGoal = DAILY_GOAL;
@@ -1901,9 +1951,10 @@
                 $("history-list").innerHTML = "";
                 $("image-input").value = "";
                 clearBarcodeFields();
-                for (const id of ["auth-password", "username-input", "calorie-goal-input"]) $(id).value = "";
-                for (const id of ["scan-message","history-message","coach-output","settings-status","sunny-greeting-text"]) setText(id, "");
+                for (const id of ["auth-email", "auth-password", "username-input", "calorie-goal-input"]) $(id).value = "";
+                for (const id of ["scan-message","history-message","coach-output","settings-status","sunny-greeting-text","auth-message","profile-message","goal-message","username-message","result-food","result-review"]) setText(id, "");
                 loadProfileFormFromData(null);
+                updatePremiumControls();
                 renderTotals();
             }
             currentUser = nextUser;
@@ -1947,11 +1998,11 @@
         async function handleSignUp() {
             const { email, password } = getCredentials();
             if (!email || !password) {
-                setMessage("auth-message", "Please fill in both fields.", "warning");
+                setMessage("auth-message", localText("Συμπλήρωσε και τα δύο πεδία.", "Please fill in both fields."), "warning");
                 return;
             }
             if (password.length < 6) {
-                setMessage("auth-message", "Password must contain at least 6 characters.", "warning");
+                setMessage("auth-message", localText("Ο κωδικός πρέπει να έχει τουλάχιστον 6 χαρακτήρες.", "Password must contain at least 6 characters."), "warning");
                 return;
             }
             const termsBox = $("auth-terms-checkbox");
@@ -1963,7 +2014,7 @@
             }
 
             setAuthBusy(true);
-            setMessage("auth-message", "Creating your account...");
+            setMessage("auth-message", localText("Δημιουργία λογαριασμού…", "Creating your account..."));
             const { data, error } = await mySupabase.auth.signUp({ email, password });
             setAuthBusy(false);
 
@@ -1973,19 +2024,19 @@
             }
 
             if (data?.session || data?.user) {
-                setMessage("auth-message", "Account created. Check your email if confirmation is required.", "success");
+                setMessage("auth-message", localText("Έλεγξε το email σου για τυχόν επιβεβαίωση εγγραφής.", "Account created. Check your email if confirmation is required."), "success");
             }
         }
 
         async function handleLogIn() {
             const { email, password } = getCredentials();
             if (!email || !password) {
-                setMessage("auth-message", "Please enter your email and password.", "warning");
+                setMessage("auth-message", localText("Συμπλήρωσε το email και τον κωδικό σου.", "Please enter your email and password."), "warning");
                 return;
             }
 
             setAuthBusy(true);
-            setMessage("auth-message", "Signing you in...");
+            setMessage("auth-message", localText("Σύνδεση…", "Signing you in..."));
             const { error } = await mySupabase.auth.signInWithPassword({ email, password });
             setAuthBusy(false);
 
@@ -2092,6 +2143,7 @@
         async function loadUserData() {
             if (!currentUser) return false;
             const epoch = ++loadEpoch;
+            const revision = dataRevision;
             const today = todayIsoDate();
             const userId = currentUser.id;
             const stale = () => epoch !== loadEpoch || currentUser?.id !== userId || today !== todayIsoDate();
@@ -2101,12 +2153,15 @@
                     mySupabase.from("daily_nutrition").select("*").eq("user_id", userId).eq("log_date", today).maybeSingle()
                 ]);
                 if (stale()) return false;
-                const profile = sanitizeProfile(checked(profileResult));
+                if (revision !== dataRevision) return loadUserData();
+                const rawProfile = checked(profileResult);
+                const profile = sanitizeProfile(rawProfile);
                 const rawDay = checked(dayResult);
-                await checkAndRefreshStreak(profile.streak, profile.apple_stage);
+                await checkAndRefreshStreak(profile.streak, profile.apple_stage, () => stale() || revision !== dataRevision);
                 if (stale()) return false;
+                if (revision !== dataRevision) return loadUserData();
 
-                isPremiumUser = getPremiumStatus(profile.subscription_status);
+                isPremiumUser = getPremiumStatus(profile.subscription_status, rawProfile?.promo_until);
                 setText("settings-status", isPremiumUser ? "Premium" : profile.subscription_status);
                 updatePremiumControls();
 
@@ -2238,20 +2293,26 @@
         });
 
         async function fileToDataUrl(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = () => reject(reader.error);
-                reader.readAsDataURL(file);
-            });
-        }
-
-        function extractJson(aiText) {
-            const cleaned = aiText.replace(/```json/gi, "").replace(/```/g, "").trim();
-            const start = cleaned.indexOf("{");
-            const end = cleaned.lastIndexOf("}");
-            if (start === -1 || end === -1) throw new Error("The AI response did not include JSON.");
-            return JSON.parse(cleaned.slice(start, end + 1));
+            // Decode, resize and re-encode so the upload contains pixels without original EXIF data.
+            const url = URL.createObjectURL(file);
+            try {
+                const img = new Image();
+                img.src = url;
+                await img.decode();
+                const scale = Math.min(1, 1500 / Math.max(img.naturalWidth, img.naturalHeight));
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+                canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+                const ctx = canvas.getContext("2d", {alpha:false});
+                ctx.fillStyle = "#fff";
+                ctx.fillRect(0,0,canvas.width,canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                return canvas.toDataURL("image/jpeg", .86);
+            } catch {
+                throw new Error("INVALID_IMAGE");
+            } finally {
+                URL.revokeObjectURL(url);
+            }
         }
 
         function normalizeMeal(raw) {
@@ -2271,6 +2332,8 @@
                 nutri_score: isNutrient(raw.nutri_score) ? Math.min(10, Math.max(1, roundNumber(raw.nutri_score))) : null,
                 review: String(raw.review || "").slice(0, 220),
                 meal_type: validMealTypes.has(raw.meal_type) ? raw.meal_type : "lunch",
+                serving_size: raw.serving_size || (Number(raw.portion_grams) > 0 ? String(raw.portion_grams) + " g" : null),
+                barcode: raw.barcode || null,
                 vision_source: raw.source || "ai"
             };
         }
@@ -2283,10 +2346,14 @@
             const msg = error?.message || "";
             const isEl = (lang || currentLang) === "el";
 
+            if (msg === "INVALID_IMAGE") return localText("Η εικόνα δεν ανοίγει. Δοκίμασε άλλη φωτογραφία.", "Cannot read this image. Choose a different photo.");
+            if (msg === "SIGN_IN" || msg === "SIGN_IN_AGAIN") return localText("Συνδέσου ξανά και επανάλαβε το αίτημα.", "Sign in again and retry.");
             if (msg === "INCOMPLETE_MEAL") return isEl
                 ? "Ανεπαρκή στοιχεία για το γεύμα. Δεν αποθηκεύτηκε τίποτα."
                 : "Incomplete meal details. Nothing has been saved.";
             if (msg === "PRODUCT_NOT_FOUND") return isEl ? "Δεν βρέθηκε προϊόν." : "No product found for this barcode.";
+            if (msg === "PREMIUM_REQUIRED") return localText("Ανανέωσε την κατάσταση Premium.", "Refresh your Premium status.");
+            if (error?.name === "TimeoutError" || error?.name === "AbortError") return localText("Η σύνδεση άργησε. Δοκίμασε ξανά.", "The request timed out. Try again.");
             if (msg === "DAILY_LIMIT") return isEl ? "Έφτασες το ημερήσιο όριο." : "Daily limit reached.";
             if (isSupabaseRlsError(error)) {
                 return isEl
@@ -2323,59 +2390,29 @@
                 : "Something went wrong. Please try again.";
         }
 
-        function getGeminiProxyUrl() {
-            return `${MY_SUPABASE_URL}/functions/v1/gemini-proxy`;
-        }
-
-        function isRetryableGeminiError(error) {
-            return /high demand|overloaded|unavailable|503|429|rate limit|temporar/i.test(error?.message || "");
-        }
-
-        async function wait(ms) {
-            return new Promise((resolve) => window.setTimeout(resolve, ms));
-        }
-
-        async function generateGeminiContent(requestBody, options = {}) {
-            const models = options.models || GEMINI_FALLBACK_MODELS;
-            let lastError = null;
-
-            // The Edge Function requires a logged-in user's access token —
-            // this is what keeps the Gemini key safe and stops random callers
-            // from burning your API quota.
-            const { data: sessionData } = await mySupabase.auth.getSession();
-            const accessToken = sessionData?.session?.access_token;
-            if (!accessToken) throw new Error("You must be logged in to use AI features.");
-
-            for (const model of models) {
-                for (let attempt = 0; attempt < 2; attempt += 1) {
-                    try {
-                        const response = await fetch(getGeminiProxyUrl(), {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json",
-                                "Authorization": `Bearer ${accessToken}`
-                            },
-                            body: JSON.stringify({ model, requestBody })
-                        });
-                        const result = await response.json();
-
-                        if (result.error?.code === "RATE_LIMIT_EXCEEDED") throw new Error("DAILY_LIMIT");
-                        if (!response.ok || result.error) {
-                            const message = result.error?.message || `Gemini request failed (${response.status})`;
-                            throw new Error(message);
-                        }
-
-                        return result;
-                    } catch (error) {
-                        lastError = error;
-                        console.warn(`Gemini model ${model} attempt ${attempt + 1} failed:`, error);
-                        if (!isRetryableGeminiError(error)) throw error;
-                        await wait(700 + attempt * 900);
-                    }
-                }
+        async function callEdge(name, input) {
+            const owner = authEpoch;
+            const session = checked(await mySupabase.auth.getSession())?.session;
+            if (!currentUser || !session?.access_token || session.user.id !== currentUser.id || owner !== authEpoch) {
+                throw new Error("SIGN_IN");
             }
-
-            throw lastError || new Error("Gemini is temporarily unavailable.");
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), name === "foodvision-proxy" ? 55000 : 35000);
+            try {
+                const response = await fetch(MY_SUPABASE_URL + "/functions/v1/" + name, {
+                    method:"POST",
+                    signal:controller.signal,
+                    headers: { "Content-Type":"application/json", apikey:MY_SUPABASE_KEY,
+                        Authorization:"Bearer " + session.access_token },
+                    body:JSON.stringify(input)
+                });
+                const data = await response.json();
+                if (owner !== authEpoch) throw new Error("SIGN_IN");
+                if (data?.error?.code === "RATE_LIMIT_EXCEEDED") throw new Error("DAILY_LIMIT");
+                if (response.status === 401) throw new Error("SIGN_IN");
+                if (!response.ok || data?.error || !data) throw new Error(data?.error?.code || "SERVICE_UNAVAILABLE");
+                return data;
+            } finally { clearTimeout(timer); }
         }
 
         function renderMealResult(foodData, source = "photo") {
@@ -2409,14 +2446,13 @@
 
         function discardPendingMeal() {
             if (savingMeal) return;
-            if (pendingMeal?.entrySaved) {
-                setMessage("scan-message", localText("Το γεύμα καταγράφηκε. Πάτησε ξανά προσθήκη για συγχρονισμό.", "Meal recorded. Press Add again to sync."), "warning");
-                return;
-            }
+            const uncertain = !!pendingMeal?.id;
             pendingMeal = null;
             $("meal-result").classList.add("hidden");
             clearBarcodeFields();
-            setMessage("scan-message", "Result discarded. Nothing was saved.", "muted");
+            setMessage("scan-message", uncertain
+                ? localText("Έλεγξε το ιστορικό για την τελευταία προσπάθεια.", "Check history for your last save attempt.")
+                : localText("Το αποτέλεσμα απορρίφθηκε.", "Result discarded. Nothing was saved."), "muted");
             setMessage("barcode-message", "", "muted");
         }
 
@@ -2437,9 +2473,7 @@
                 if (draft.source === "barcode") setMessage("barcode-message", "", "success");
             } catch (error) {
                 if (pendingMeal !== draft) return;
-                const msg = draft.entrySaved
-                    ? localText("Το γεύμα καταγράφηκε. Πάτησε ξανά προσθήκη για συγχρονισμό.", "Meal recorded. Press Add again to sync.")
-                    : userFriendlyError(error);
+                const msg = localText("Η αποθήκευση δεν επιβεβαιώθηκε. Πάτησε ξανά Προσθήκη.", "Save not confirmed. Press Add again to retry.");
                 setMessage("scan-message", msg, "error");
                 if (draft.source === "barcode") setMessage("barcode-message", msg, "error");
             } finally {
@@ -2448,89 +2482,44 @@
             }
         }
 
-        function newEntryId() {
-            // Negative safe integers avoid the existing positive bigint sequence.
-            // One ID per draft, retained across retries including lost responses.
-            const words = crypto.getRandomValues(new Uint32Array(2));
-            return -1 - (words[0] & 0xfffff) * 4294967296 - words[1];
-        }
-
         async function saveMeal(foodData, source = "photo", draft = {}) {
-            if (!currentUser) throw new Error("Please login before saving a meal.");
-            const userId = currentUser.id;
+            if (!currentUser) throw new Error("SIGN_IN");
             const owner = authEpoch;
-            draft.id ??= newEntryId();
+            draft.id ??= crypto.randomUUID();
             draft.date ??= todayIsoDate();
-            const row = {
-                id: draft.id, user_id: userId, log_date: draft.date, source,
-                food_name: foodData.food_name, calories: foodData.calories,
-                carbs: foodData.carbs, protein: foodData.protein, fats: foodData.fats,
-                nutri_score: foodData.nutri_score, review: foodData.review, meal_type: foodData.meal_type
-            };
-            if (!draft.entrySaved) {
-                const { error } = await mySupabase.from("food_entries").insert([row]);
-                if (error) {
-                    if (error.code !== "23505" || owner !== authEpoch) throw error;
-                    const existing = checked(await mySupabase.from("food_entries").select("*")
-                        .eq("user_id", userId).eq("id", row.id).maybeSingle());
-                    if (!existing || Object.keys(row).some(key => existing[key] !== row[key])) throw error;
+            // The UUID stays with the pending result, including after a lost response.
+            const summary = checked(await mySupabase.rpc("nutri_log_meal", {
+                p_request: draft.id, p_day: draft.date,
+                p_meal: {
+                    food_name: foodData.food_name, calories: foodData.calories,
+                    carbs: foodData.carbs, protein: foodData.protein, fats: foodData.fats,
+                    nutri_score: foodData.nutri_score, review: foodData.review,
+                    meal_type: foodData.meal_type, source,
+                    serving_size: foodData.serving_size, barcode: foodData.barcode
                 }
-                draft.entrySaved = true;
+            }));
+            if (owner !== authEpoch) return;
+            if (!summary || summary.log_date !== draft.date || !Number.isInteger(summary.meal_count) ||
+                summary.meal_count < 1 || ![summary.total_calories, summary.total_carbs, summary.total_protein, summary.total_fats].every(isNutrient))
+                throw new Error("Invalid daily summary");
+            dataRevision++;
+            if (draft.date === todayIsoDate() && (loadedDate !== draft.date || summary.meal_count >= todayTotals.meal_count)) {
+                loadedDate = draft.date;
+                todayTotals = sanitizeDayRow(summary, userCalorieGoal);
+                renderTotals();
             }
-
-            // Recompute from the log. Replaying a write must never add the same nutrients twice.
-            // Read the day first and compare its previous count at write time to detect concurrent adds.
-            for (let attempt = 0; attempt < 4; attempt++) {
-                if (owner !== authEpoch) return;
-                const day = checked(await mySupabase.from("daily_nutrition").select("*")
-                    .eq("user_id", userId).eq("log_date", draft.date).maybeSingle());
-                if (owner !== authEpoch) return;
-                const result = await mySupabase.from("food_entries")
-                    .select("id,calories,carbs,protein,fats", { count: "exact" })
-                    .eq("user_id", userId).eq("log_date", draft.date);
-                const entries = checked(result);
-                if (owner !== authEpoch) return;
-                if (!entries?.some(e => e.id === row.id) ||
-                    (result.count != null && result.count !== entries.length) ||
-                    (day && day.meal_count > entries.length)) throw new Error("Incomplete day");
-                const summary = { meal_count: entries.length, calorie_goal: draft.date === todayIsoDate()
-                    ? userCalorieGoal : (day?.calorie_goal || userCalorieGoal) };
-                for (const key of ["calories", "carbs", "protein", "fats"]) {
-                    summary["total_" + key] = entries.reduce((sum, e) => sum + Number(e[key] ?? 0), 0);
-                }
-                if (day) {
-                    let update = mySupabase.from("daily_nutrition").update(summary)
-                        .eq("user_id", userId).eq("id", day.id);
-                    update = day.meal_count == null ? update.is("meal_count", null) : update.eq("meal_count", day.meal_count);
-                    const written = checked(await update.select("id").maybeSingle());
-                    if (!written) continue;
-                } else {
-                    const { error } = await mySupabase.from("daily_nutrition").insert([{
-                        user_id: userId, log_date: draft.date, ...summary
-                    }]);
-                    if (error?.code === "23505") continue;
-                    if (error) throw error;
-                }
-                if (owner !== authEpoch) return;
-                if (draft.date === todayIsoDate()) {
-                    loadedDate = draft.date;
-                    todayTotals = sanitizeDayRow(summary, userCalorieGoal);
-                    renderTotals();
-                }
-                if (historyLoaded || currentTab === "history") loadHistory();
-                if (summary.meal_count === 1) {
-                    try { await updateStreakForNewLogDay(); }
-                    catch { /* A streak refresh cannot undo a confirmed meal. */ }
-                }
-                return;
+            if (historyLoaded || currentTab === "history") loadHistory();
+            if (Number(summary.meal_count) === 1) {
+                try { await updateStreakForNewLogDay(); }
+                catch { /* The meal was committed even when streak refresh fails. */ }
             }
-            throw new Error("Day changed during sync");
         }
 
         function requirePremiumFeature(messageTarget) {
+            checkPromoExpiry();
             if (isPremiumUser) return true;
             switchTab("paywall");
-            setMessage(messageTarget, "Αυτό είναι διαθέσιμο μόνο για Premium λογαριασμούς.", "warning");
+            setMessage(messageTarget, localText("Αυτή η λειτουργία χρειάζεται Premium.", "This feature requires Premium."), "warning");
             return false;
         }
 
@@ -2543,11 +2532,9 @@
                 Number.isFinite(Number(value)) && Number(value) >= 0;
         }
 
-        function fillBarcodeFields(product) {
-            const amount = product?.nutriments?.["energy-kcal_100g"];
-            $("barcode-product-name").value = product?.product_name || product?.generic_name || "";
-            $("barcode-product-calories").value = isNutrient(amount)
-                ? `${roundNumber(amount)} kcal / 100g` : localText("Χωρίς τιμή ανά 100 g", "No value per 100 g");
+        function fillBarcodeFields(meal) {
+            $("barcode-product-name").value = meal.food_name;
+            $("barcode-product-calories").value = meal.calories + " kcal / " + meal.serving_size;
         }
 
         function mealFromOpenFoodFactsProduct(product) {
@@ -2564,7 +2551,7 @@
             const scoreMap = { a: 9, b: 8, c: 6, d: 4, e: 2 };
             return {
                 food_name: product.product_name || product.generic_name,
-                calories, carbs, protein, fats, source: "barcode",
+                calories, carbs, protein, fats, source: "barcode", serving_size:amount,
                 nutri_score: scoreMap[grade],
                 review: `${amount} · Open Food Facts. ${localText("Έλεγξε την ετικέτα.", "Check the package label.")}`,
                 meal_type: "lunch"
@@ -2572,10 +2559,7 @@
         }
 
         function canStartScan() {
-            if (scanning || savingMeal) return false;
-            if (!pendingMeal?.entrySaved) return true;
-            setMessage("scan-message", localText("Πάτησε προσθήκη για να ολοκληρωθεί ο συγχρονισμός.", "Press Add to finish syncing the current meal."), "warning");
-            return false;
+            return !scanning && !savingMeal;
         }
 
         async function lookupBarcode(barcode) {
@@ -2589,16 +2573,19 @@
             clearBarcodeFields();
             $("barcode-input").value = cleanCode;
             setMessage("scan-message", T().scanSubtitle);
-            if (cleanCode.length < 8) {
-                setMessage("barcode-message", "Enter a valid barcode number.", "warning");
+            if (cleanCode.length < 8 || cleanCode.length > 20) {
+                setMessage("barcode-message", localText("Συμπλήρωσε έγκυρο barcode.", "Enter a valid barcode number."), "warning");
                 return;
             }
 
             setScanBusy(true);
             setMessage("barcode-message", localText("Αναζήτηση προϊόντος…", "Looking up packaged food..."));
 
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 15000);
             try {
                 const response = await fetch(`${OPEN_FOOD_FACTS_URL}/${encodeURIComponent(cleanCode)}.json`, {
+                    signal: controller.signal,
                     headers: {
                         "Accept": "application/json",
                         "User-Agent": OPEN_FOOD_FACTS_USER_AGENT,
@@ -2608,19 +2595,21 @@
                 const data = await response.json();
 
                 if (owner !== authEpoch) return;
-                if (!response.ok || data.status !== 1 || !data.product) throw new Error("PRODUCT_NOT_FOUND");
-                const foodData = normalizeMeal(mealFromOpenFoodFactsProduct(data.product));
-                fillBarcodeFields(data.product);
+                if (!response.ok && response.status !== 404) throw new Error("SERVICE_UNAVAILABLE");
+                if (data.status !== 1 || !data.product) throw new Error("PRODUCT_NOT_FOUND");
+                const foodData = normalizeMeal({...mealFromOpenFoodFactsProduct(data.product), barcode:cleanCode});
+                fillBarcodeFields(foodData);
                 renderMealResult(foodData, "barcode");
                 if (data.product.image_url) {
                     $("image-preview").src = data.product.image_url;
                     $("preview-wrap").style.display = "block";
                 }
-                setMessage("barcode-message", "Product found. Press Add to log only if you ate it.", "success");
-                setMessage("scan-message", "Barcode result ready. Nothing has been saved yet.", "success");
+                setMessage("barcode-message", localText("Το προϊόν βρέθηκε. Πάτησε Προσθήκη για καταχώριση.", "Product found. Press Add to log only if you ate it."), "success");
+                setMessage("scan-message", localText("Το αποτέλεσμα είναι έτοιμο. Δεν έχει αποθηκευτεί ακόμη.", "Barcode result ready. Nothing has been saved yet."), "success");
             } catch (error) {
                 if (owner === authEpoch) setMessage("barcode-message", userFriendlyError(error), "error");
             } finally {
+                clearTimeout(timer);
                 setScanBusy(false);
             }
         }
@@ -2632,14 +2621,17 @@
         async function startBarcodeScanner() {
             if (!canStartScan() || !requirePremiumFeature("barcode-message")) return;
             if (!("BarcodeDetector" in window) || !navigator.mediaDevices?.getUserMedia) {
-                setMessage("barcode-message", "This browser cannot scan barcodes directly. Type the barcode number instead.", "warning");
+                setMessage("barcode-message", localText("Δεν υποστηρίζεται σάρωση. Πληκτρολόγησε το barcode.", "This browser cannot scan barcodes directly. Type the barcode number instead."), "warning");
                 return;
             }
 
-            setMessage("barcode-message", "Opening camera for barcode scan...");
+            setMessage("barcode-message", localText("Άνοιγμα κάμερας για σάρωση…", "Opening camera for barcode scan..."));
 
+            const owner = authEpoch;
+            let barcode = "";
             let stream;
             const video = document.createElement("video");
+            setScanBusy(true);
 
             try {
                 const detector = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"] });
@@ -2647,41 +2639,44 @@
                     video: { facingMode: "environment" },
                     audio: false
                 });
+                if (owner !== authEpoch) return;
+                cameraStream = stream;
                 video.srcObject = stream;
                 video.muted = true;
                 video.playsInline = true;
                 await video.play();
 
                 const startedAt = Date.now();
-                let barcode = "";
-
-                while (!barcode && Date.now() - startedAt < 15000) {
+                while (!barcode && owner === authEpoch && Date.now() - startedAt < 15000) {
                     const matches = await detector.detect(video);
                     barcode = cleanBarcode(matches?.[0]?.rawValue);
                     if (!barcode) await new Promise((resolve) => window.setTimeout(resolve, 250));
                 }
 
+                if (owner !== authEpoch) return;
                 if (!barcode) {
-                    setMessage("barcode-message", "No barcode detected. Try better lighting or enter it manually.", "warning");
+                    setMessage("barcode-message", localText("Δεν βρέθηκε barcode. Δοκίμασε με περισσότερο φως ή γράψε τον αριθμό.", "No barcode detected. Try better lighting or enter it manually."), "warning");
                     return;
                 }
 
-                $("barcode-input").value = barcode;
-                await lookupBarcode(barcode);
             } catch (error) {
-                console.error(error);
-                setMessage("barcode-message", "Camera barcode scan failed. You can still enter the barcode manually.", "error");
+                if (owner !== authEpoch) return;
+                barcode = "";
+                setMessage("barcode-message", localText("Η σάρωση απέτυχε. Μπορείς να γράψεις το barcode.", "Camera barcode scan failed. You can still enter the barcode manually."), "error");
             } finally {
                 stream?.getTracks().forEach((track) => track.stop());
+                if (cameraStream === stream) cameraStream = null;
                 video.remove();
+                setScanBusy(false);
             }
+            if (barcode && owner === authEpoch) await lookupBarcode(barcode);
         }
 
         async function getTodayFoodEntries() {
             if (!currentUser) return [];
             const { data, error } = await mySupabase
                 .from("food_entries")
-                .select("food_name, calories, carbs, protein, fats, nutri_score, review, meal_type, source, created_at")
+                .select("meal_type")
                 .eq("user_id", currentUser.id)
                 .eq("log_date", todayIsoDate())
                 .order("created_at", { ascending: true });
@@ -2751,29 +2746,9 @@
             updateSunnyArrowStates();
         });
 
-        async function askCoachAgent(entries, totals) {
-            const langInstruction = currentLang === "el"
-                ? "Respond ONLY in Greek (Ελληνικά). Do not use any English."
-                : "Respond in English.";
-            const prompt = `You are Sunny, a cheerful, friendly talking apple mascot who coaches the user on their nutrition inside an app. The user's name is ${userName || "friend"} — address them by name naturally once. Speak directly to the user in first person, warm and encouraging, like a supportive friend — never clinical or robotic. Use only the user's logged food entries and daily nutrition totals. Give practical, non-medical observations and 1-2 light tips in 2-3 natural spoken sentences, as if talking out loud (no bullet points, no asterisks, no markdown, no lists — just flowing spoken sentences). Do not diagnose, prescribe, or mention that you are an AI. ${langInstruction}
-
-Daily totals:
-Calories: ${roundNumber(totals.total_calories)} / ${roundNumber(totals.calorie_goal || userCalorieGoal)} kcal
-Protein: ${roundNumber(totals.total_protein)}g
-Carbs: ${roundNumber(totals.total_carbs)}g
-Fats: ${roundNumber(totals.total_fats)}g
-Meals logged: ${roundNumber(totals.meal_count)}
-
-Food entries:
-${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber(entry.calories)} kcal, ${roundNumber(entry.protein)}g protein, ${roundNumber(entry.carbs)}g carbs, ${roundNumber(entry.fats)}g fats, score ${roundNumber(entry.nutri_score)}/10, meal ${entry.meal_type || "unknown"}, source ${entry.source || "unknown"}`).join("\n") || "No entries yet."}`;
-
-            const result = await generateGeminiContent({
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: {
-                    temperature: 0.35
-                }
-            });
-
+        async function askCoachAgent() {
+            // The server reads only this user's log. Keep the local greeting and email off the AI request.
+            const result = await callEdge("gemini-proxy", {day:todayIsoDate(),lang:currentLang});
             const text = result.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
             if (!text) throw new Error("Coach returned an empty answer.");
             return text;
@@ -2790,7 +2765,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
         async function generateDailyAdvice() {
             if (!requirePremiumFeature("coach-message")) return;
             if (!currentUser) {
-                setMessage("coach-message", "Please login before using the daily coach.", "warning");
+                setMessage("coach-message", localText("Συνδέσου για να δεις τη σύνοψη.", "Please login before using the daily coach."), "warning");
                 return;
             }
 
@@ -2798,17 +2773,16 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
             const button = $("coach-btn");
             button.disabled = true;
             setAppleState("thinking");
-            setMessage("coach-message", "Sunny is reading today's food log...");
+            setMessage("coach-message", localText("Ο Sunny διαβάζει τις σημερινές καταχωρίσεις…", "Sunny is reading today's food log..."));
 
             try {
                 const entries = await getTodayFoodEntries();
                 if (owner !== authEpoch) return;
-                if (loadedDate !== todayIsoDate() || pendingMeal?.entrySaved) {
+                if (loadedDate !== todayIsoDate() || savingMeal) {
                     setAppleState("idle");
                     setMessage("coach-message", localText("Πρώτα συγχρόνισε τα γεύματα της ημέρας.", "Sync today's log first."), "warning");
                     return;
                 }
-                const totals = todayTotals || {};
                 if (!profileData.age || profileData.age < 18 || !entries.length) {
                     renderCoachAdvice(localText(`Καταχωρίσεις σήμερα: ${entries.length}.`, `Meals recorded today: ${entries.length}.`));
                     setMessage("coach-message", "", "muted");
@@ -2817,17 +2791,17 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                 let advice;
 
                 try {
-                    advice = await askCoachAgent(entries, totals);
+                    advice = await askCoachAgent();
                 } catch (aiError) {
-                    console.warn("Coach AI fallback used:", aiError);
-                    advice = buildFallbackAdvice(entries, totals);
+                    if (["DAILY_LIMIT","SIGN_IN","PREMIUM_REQUIRED"].includes(aiError.message)) throw aiError;
+                    advice = buildFallbackAdvice(entries);
                 }
 
                 if (owner !== authEpoch) return;
                 renderCoachAdvice(advice);
-                setMessage("coach-message", "Sunny has something to say!", "success");
+                setMessage("coach-message", localText("Η σύνοψη του Sunny είναι έτοιμη.", "Sunny has something to say!"), "success");
             } catch (error) {
-                console.error(error);
+                if (owner !== authEpoch) return;
                 setAppleState("idle");
                 setMessage("coach-message", userFriendlyError(error), "error");
             } finally {
@@ -2972,10 +2946,10 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
             if (!keepPreviewTarget) resetSunnyPreview();
         }, true);
 
-        async function checkAndRefreshStreak(profileStreak, profileAppleStage) {
+        async function checkAndRefreshStreak(profileStreak, profileAppleStage, superseded = () => false) {
             const today = todayIsoDate();
             const owner = authEpoch;
-            const from = addDaysIsoDate(today, -400);
+            const from = addDaysIsoDate(today, -Math.max(400, (profileStreak || 0) + 1));
             const { data: logs, error: logsError } = await mySupabase
                 .from("daily_nutrition")
                 .select("log_date")
@@ -2985,7 +2959,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                 .order("log_date", { ascending: false });
 
 
-            if (owner !== authEpoch) return;
+            if (owner !== authEpoch || superseded()) return;
             if (logsError) throw logsError;
             const prevStreak = profileStreak || 0;
             const prevStage = profileAppleStage ?? targetStageForStreak(prevStreak);
@@ -3009,7 +2983,8 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                 const brokeStreak = prevStreak > 0;
                 const newStage = brokeStreak ? Math.max(0, prevStage - 2) : prevStage;
                 if ((profileStreak || 0) !== 0 || newStage !== prevStage) {
-                    await mySupabase.from("profiles").update({ streak: 0, apple_stage: newStage }).eq("id", currentUser.id);
+                    checked(await mySupabase.from("profiles").update({ streak: 0, apple_stage: newStage }).eq("id", currentUser.id));
+                    if (owner !== authEpoch || superseded()) return;
                 }
                 actualAppleStage = newStage;
                 previewStage = null;
@@ -3036,7 +3011,8 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
             }
 
             if (streak !== prevStreak || newStage !== prevStage) {
-                await mySupabase.from("profiles").update({ streak, apple_stage: newStage }).eq("id", currentUser.id);
+                checked(await mySupabase.from("profiles").update({ streak, apple_stage: newStage }).eq("id", currentUser.id));
+                if (owner !== authEpoch || superseded()) return;
             }
             renderStreak(streak);
             actualAppleStage = newStage;
@@ -3144,21 +3120,17 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
             }
         }
 
-        async function getFoodVisionProxyUrl() {
-            return `${MY_SUPABASE_URL}/functions/v1/foodvision-proxy`;
-        }
-
         async function analyzeMealImage(file) {
             if (!currentUser) {
-                setMessage("scan-message", "Please login before scanning a meal.", "warning");
+                setMessage("scan-message", localText("Συνδέσου για να αναλύσεις γεύμα.", "Please login before scanning a meal."), "warning");
                 return;
             }
             if (!file.type.startsWith("image/")) {
-                setMessage("scan-message", "Please choose an image file.", "warning");
+                setMessage("scan-message", localText("Διάλεξε ένα αρχείο εικόνας.", "Please choose an image file."), "warning");
                 return;
             }
             if (file.size > 8 * 1024 * 1024) {
-                setMessage("scan-message", "Please choose an image under 8 MB.", "warning");
+                setMessage("scan-message", localText("Διάλεξε εικόνα έως 8 MB.", "Please choose an image under 8 MB."), "warning");
                 return;
             }
 
@@ -3177,34 +3149,13 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                 $("preview-wrap").style.display = "block";
                 const base64Data = dataUrl.split(",")[1];
 
-                const { data: sessionData } = await mySupabase.auth.getSession();
-                if (owner !== authEpoch) return;
-                const accessToken = sessionData?.session?.access_token;
-                if (!accessToken) throw new Error("You must be logged in to use AI features.");
-
-                const response = await fetch(await getFoodVisionProxyUrl(), {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": `Bearer ${accessToken}`
-                    },
-                    body: JSON.stringify({
-                        base64Image: base64Data,
-                        mimeType: file.type,
-                        lang: currentLang
-                    })
+                const rawResult = await callEdge("foodvision-proxy", {
+                    base64Image: base64Data, mimeType:"image/jpeg", lang:currentLang
                 });
-                const rawResult = await response.json();
                 if (owner !== authEpoch) return;
-
-                if (rawResult?.error?.code === "RATE_LIMIT_EXCEEDED") throw new Error("DAILY_LIMIT");
-                if (!response.ok || rawResult?.error) {
-                    throw new Error(rawResult.error?.message || `Food scan failed (${response.status})`);
-                }
-
                 const foodData = normalizeMeal(rawResult);
                 renderMealResult(foodData);
-                setMessage("scan-message", "Meal analyzed. Press Add to log only if you ate it.", "success");
+                setMessage("scan-message", localText("Η ανάλυση ολοκληρώθηκε. Πάτησε Προσθήκη για καταχώριση.", "Meal analyzed. Press Add to log only if you ate it."), "success");
             } catch (error) {
                 if (owner === authEpoch) setMessage("scan-message", userFriendlyError(error), "error");
             } finally {
@@ -3212,9 +3163,32 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
             }
         }
 
-        function requestAccountDeletion() {
-            alert(localText("Η διαγραφή λογαριασμού δεν είναι ακόμη διαθέσιμη. Δεν υποβλήθηκε αίτημα.",
-                "Account deletion is not available yet. No request was submitted."));
+        async function requestAccountDeletion() {
+            if (!currentUser || deletingAccount || savingMeal) return;
+            const owner = authEpoch;
+            const id = currentUser.id;
+            const ok = confirm(localText(
+                "Οριστική διαγραφή του λογαριασμού " + currentUser.email + ", του προφίλ, των γευμάτων και του ιστορικού χρήσης; Δεν αναιρείται.",
+                "Permanently delete " + currentUser.email + ", its profile, meals and usage history? This cannot be undone."
+            ));
+            if (!ok) return;
+            deletingAccount = true;
+            try {
+                const result = await callEdge("nutri-account", {
+                    action:"delete", confirmation:"DELETE_MY_ACCOUNT", confirmedUser:id
+                });
+                if (!result.deleted) throw new Error("DELETE_FAILED");
+                if (owner !== authEpoch) return;
+                await mySupabase.auth.signOut({scope:"local"}).catch(() => {});
+                alert(localText("Ο λογαριασμός διαγράφηκε.", "Account deleted."));
+                window.location.reload();
+            } catch (error) {
+                if (owner !== authEpoch) return;
+                alert(error.message === "SIGN_IN_AGAIN" ? localText(
+                    "Για διαγραφή χρειάζεται πρόσφατη σύνδεση. Κάνε αποσύνδεση, συνδέσου ξανά και επιβεβαίωσε μέσα σε 10 λεπτά.",
+                    "Sign out, sign in again and confirm deletion within 10 minutes."
+                ) : localText("Η διαγραφή δεν επιβεβαιώθηκε. Έλεγξε τον λογαριασμό σου.", "Deletion not confirmed. Check your account."));
+            } finally { deletingAccount = false; }
         }
 
         // ── THEME ─────────────────────────────────────────────────────────────
@@ -3327,7 +3301,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                 $("history-list").innerHTML = "";
                 setMessage("history-message", currentLang === "el" ? "Σφάλμα κατά τη φόρτωση. Δοκίμασε ξανά." : "Error loading history. Please try again.", "error");
             } finally {
-                $("history-refresh-btn").disabled = false;
+                if (epoch === historyEpoch) $("history-refresh-btn").disabled = false;
             }
         }
 
@@ -3389,7 +3363,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                                         ${day.log_date === todayIsoDate() ? `<span style="font-size:10px;font-weight:700;background:var(--green);color:var(--bg-app);padding:2px 8px;border-radius:20px;">${currentLang === 'el' ? 'Σήμερα' : 'Today'}</span>` : ""}
                                     </div>
                                     <div style="width:100%;background:var(--bg-subtle);height:4px;border-radius:100px;overflow:hidden;margin-top:10px;">
-                                        <div style="height:100%;border-radius:100px;width:${pct}%;background:${pct > 105 ? 'var(--red)' : pct > 85 ? 'var(--green)' : 'var(--amber)'};transition:width .4s ease;"></div>
+                                        <div style="height:100%;border-radius:100px;width:${pct}%;background:${barColor};transition:width .4s ease;"></div>
                                     </div>
                                     <div style="display:flex;gap:10px;margin-top:6px;">
                                         <span style="font-size:11px;color:var(--text-secondary);">${consumed} / ${goal} kcal</span>
@@ -3526,10 +3500,13 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                 goal_type: profileData.goal_type
             };
 
-            const { error } = await mySupabase.from("profiles").upsert(payload, { onConflict: "id" });
+            const owner = authEpoch;
+            const error = await writeProfile(payload);
 
             btn.disabled = false;
             btn.textContent = currentLang === "el" ? "Αποθήκευση αλλαγών" : "Save Changes";
+            if (owner !== authEpoch) return;
+            if (!error) dataRevision++;
 
             if (error) {
                 msg.style.color = "var(--red)";
@@ -3540,6 +3517,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
             msg.style.color = "var(--green)";
             msg.textContent = currentLang === "el" ? "✓ Αποθηκεύτηκε!" : "✓ Saved!";
             setTimeout(() => {
+                if (owner !== authEpoch) return;
                 msg.textContent = "";
                 closeProfileSettings();
             }, 700);
@@ -3602,8 +3580,9 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
             if (!currentUser) return;
             const owner = authEpoch;
             try {
-                checked(await mySupabase.from("profiles").upsert({ id: currentUser.id, calorie_goal: result }, { onConflict: "id" }));
+                await persistGoal(result);
             } catch {
+                if (owner !== authEpoch) return;
                 msg.style.color = "var(--red)";
                 msg.textContent = localText("Σφάλμα αποθήκευσης.", "Error saving.");
                 return;
@@ -3641,13 +3620,13 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                 settingsTitle: "Settings", settingsAppearance: "Appearance", settingsLanguage: "Language", settingsUsername: "Your Name", settingsGoal: "Daily Calorie Goal", settingsProfile: "Profile Details", settingsAccount: "Account", settingsStatus: "Status",
                 themeLight: "Light", themeDark: "Dark", themeSystem: "System",
                 privacyPolicy: "Privacy Policy", termsOfService: "Terms of Service",
-                btnResetPremium: "Reset Test Premium", btnLogout: "Logout", btnDeleteAccount: "Delete Account & Data",
+                btnResetPremium: "Refresh Premium", btnLogout: "Logout", btnDeleteAccount: "Delete Account & Data",
                 premiumHeading: "Deeper meal insights",
-                premiumFeature1: "Unlimited AI scans, weekly trends, and smarter nutrition targets.",
-                premiumFeature2: "Export your food diary and track progress without guessing.",
-                premiumCodeTitle: "Test premium code", premiumCodeSubtitle: "Enter your testing code to unlock Premium on this device.",
-                premiumCodeLocked: "Invalid code. Try NUTRIPRO for testing.", premiumCodeUnlocked: "Premium unlocked. Barcode and Coach are now available.", premiumCodeReset: "Test Premium has been reset.", premiumCodeActive: "Premium is unlocked on this device.",
-                btnUnlock: "Unlock", btnStartPro: "Start Pro Plan - €4.99",
+                premiumFeature1: "Up to 30 AI photo scans per day.",
+                premiumFeature2: "Barcode lookup and daily summaries with Sunny.",
+                premiumCodeTitle: "Premium code", premiumCodeSubtitle: "Enter a valid code to activate Premium.",
+                premiumCodeLocked: "Invalid, expired or used code.", premiumCodeUnlocked: "Premium unlocked. Barcode and Coach are now available.", premiumCodeReset: "Premium status refreshed.", premiumCodeActive: "Premium is unlocked on your account.",
+                btnUnlock: "Unlock", btnStartPro: "Enter Premium code",
                 btnSignUp: "Sign up", btnLogIn: "Log in",
                 pullRefresh: "Pull to refresh", pullRelease: "Release to refresh", pullRefreshing: "Refreshing...",
                 mealTypes: { breakfast:"Breakfast", am_snack:"Morning snack", lunch:"Lunch", pm_snack:"Afternoon snack", dinner:"Dinner" },
@@ -3657,7 +3636,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                 navHome: "Αρχική", navPro: "Pro", navHistory: "Ιστορικό", navSettings: "Ρυθμίσεις",
                 scanTitle: "Σκανάρισε γεύμα", scanSubtitle: "Τράβηξε φωτογραφία ή επίλεξε από τα αρχεία σου.",
                 btnCamera: "Κάμερα", btnFiles: "Αρχεία",
-                barcodeTitle: "Barcode lookup", barcodeSubtitleFree: "Premium συντόμευση για συσκευασμένα τρόφιμα.", barcodeSubtitlePremium: "Σκανάρισε ή εισάγαι barcode για άμεση αναζήτηση.", barcodeSubtitleLocked: "Premium λειτουργία. Αναβάθμισε για να σκανάρεις τρόφιμα.",
+                barcodeTitle: "Barcode lookup", barcodeSubtitleFree: "Premium συντόμευση για συσκευασμένα τρόφιμα.", barcodeSubtitlePremium: "Σκανάρισε ή πληκτρολόγησε barcode για άμεση αναζήτηση.", barcodeSubtitleLocked: "Premium λειτουργία. Αναβάθμισε για να σκανάρεις τρόφιμα.",
                 btnBarcodeInput: "Αναζήτηση", btnScanBarcode: "Σκανάρισε barcode",
                 placeholderBarcode: "Αριθμός barcode", placeholderProductName: "Όνομα προϊόντος", placeholderCalories: "Θερμίδες ανά 100g",
                 coachTitle: "Ο Sunny ο Προπονητής", coachSubtitleFree: "Premium λειτουργία. Αναβάθμισε για να μιλήσεις με τον Sunny.", coachSubtitlePremium: "Ο Sunny είναι έτοιμος να σου μιλήσει για τα γεύματά σου.", coachSubtitleDefault: "Ο φιλικός σου μηλο-προπονητής είναι έτοιμος να σου μιλήσει.",
@@ -3669,13 +3648,13 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
                 settingsTitle: "Ρυθμίσεις", settingsAppearance: "Εμφάνιση", settingsLanguage: "Γλώσσα", settingsUsername: "Το Όνομά σου", settingsGoal: "Ημερήσιος Στόχος Θερμίδων", settingsProfile: "Στοιχεία Προφίλ", settingsAccount: "Λογαριασμός", settingsStatus: "Κατάσταση",
                 themeLight: "Φωτεινό", themeDark: "Σκοτεινό", themeSystem: "Σύστημα",
                 privacyPolicy: "Πολιτική Απορρήτου", termsOfService: "Όροι Χρήσης",
-                btnResetPremium: "Επαναφορά Premium", btnLogout: "Αποσύνδεση", btnDeleteAccount: "Διαγραφή Λογαριασμού",
+                btnResetPremium: "Ανανέωση Premium", btnLogout: "Αποσύνδεση", btnDeleteAccount: "Διαγραφή Λογαριασμού",
                 premiumHeading: "Βαθύτερη ανάλυση γευμάτων",
-                premiumFeature1: "Απεριόριστα AI scans, εβδομαδιαίες τάσεις και έξυπνοι στόχοι.",
-                premiumFeature2: "Εξαγωγή ημερολογίου και παρακολούθηση προόδου χωρίς εικασίες.",
-                premiumCodeTitle: "Δοκιμαστικός κωδικός", premiumCodeSubtitle: "Εισάγαι τον κωδικό σου για να ξεκλειδώσεις το Premium.",
-                premiumCodeLocked: "Λάθος κωδικός. Δοκίμασε NUTRIPRO.", premiumCodeUnlocked: "Premium ξεκλείδωτο. Barcode και Coach διαθέσιμα.", premiumCodeReset: "Το Premium επαναφέρθηκε.", premiumCodeActive: "Το Premium είναι ενεργό σε αυτή τη συσκευή.",
-                btnUnlock: "Ξεκλείδωμα", btnStartPro: "Έναρξη Pro - €4.99",
+                premiumFeature1: "Έως 30 αναλύσεις φωτογραφιών την ημέρα.",
+                premiumFeature2: "Αναζήτηση barcode και σύνοψη ημέρας από τον Sunny.",
+                premiumCodeTitle: "Κωδικός Premium", premiumCodeSubtitle: "Εισήγαγε τον κωδικό σου για να ξεκλειδώσεις το Premium.",
+                premiumCodeLocked: "Ο κωδικός δεν ισχύει ή έχει χρησιμοποιηθεί.", premiumCodeUnlocked: "Premium ξεκλείδωτο. Barcode και Coach διαθέσιμα.", premiumCodeReset: "Η κατάσταση Premium ανανεώθηκε.", premiumCodeActive: "Το Premium είναι ενεργό στον λογαριασμό σου.",
+                btnUnlock: "Ξεκλείδωμα", btnStartPro: "Εισαγωγή κωδικού Premium",
                 btnSignUp: "Εγγραφή", btnLogIn: "Σύνδεση",
                 pullRefresh: "Σύρε για ανανέωση", pullRelease: "Άφησε για ανανέωση", pullRefreshing: "Ανανέωση...",
                 mealTypes: { breakfast:"Πρωινό", am_snack:"Σνακ πρωί", lunch:"Μεσημεριανό", pm_snack:"Σνακ απόγευμα", dinner:"Βραδινό" },
@@ -3716,7 +3695,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
             if (typeof MEAL_TYPE_LABELS !== "undefined") Object.assign(MEAL_TYPE_LABELS, s.mealTypes);
 
             // Refresh Sunny's stage label in the new language
-            if (typeof appleStage !== "undefined") renderAppleStage(appleStage);
+            if (typeof appleStage !== "undefined") renderAppleStage(appleStage, null, appleStage > actualAppleStage);
 
             // Nav
             [["nav-home",s.navHome],["nav-paywall",s.navPro],["nav-history",s.navHistory],["nav-settings",s.navSettings]].forEach(([id,txt]) => {
@@ -3791,7 +3770,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
             });
 
             // Actions
-            const resetBtn = document.querySelector("button[onclick='clearPremiumCode()']"); if (resetBtn) resetBtn.textContent = s.btnResetPremium;
+            const resetBtn = document.querySelector("button[onclick='refreshPremiumStatus()']"); if (resetBtn) resetBtn.textContent = s.btnResetPremium;
             const logoutBtn = document.querySelector("button[onclick='handleLogOut()']"); if (logoutBtn) logoutBtn.textContent = s.btnLogout;
             const deleteBtn = document.querySelector("button[onclick='requestAccountDeletion()']"); if (deleteBtn) deleteBtn.textContent = s.btnDeleteAccount;
 
@@ -3802,7 +3781,10 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
             if (pwFeatures[1]) pwFeatures[1].textContent = s.premiumFeature2;
             const pwCodeH = document.querySelector("#tab-paywall h3"); if (pwCodeH) pwCodeH.textContent = s.premiumCodeTitle;
             const unlockBtn = document.querySelector("button[onclick='redeemPremiumCode()']"); if (unlockBtn) unlockBtn.textContent = s.btnUnlock;
-            const startProBtn = document.querySelector("#tab-paywall > button"); if (startProBtn) startProBtn.textContent = s.btnStartPro;
+            const startProBtn = document.querySelector("#tab-paywall > button"); if (startProBtn) {
+                startProBtn.textContent = s.btnStartPro;
+                startProBtn.onclick = () => { $("premium-code-input").focus(); };
+            }
 
             // Auth buttons
             setText("signup-btn", s.btnSignUp);
@@ -3825,6 +3807,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
             applyLanguage(lang);
             renderTotals();
             renderStreak(currentStreak);
+            if (currentUser) greetWithSunny();
             if (currentTab === "history") loadHistory();
         }
 
@@ -3845,6 +3828,7 @@ ${entries.map((entry, index) => `${index + 1}. ${entry.food_name}: ${roundNumber
         let lastKnownDate = todayIsoDate();
 
         setInterval(() => {
+            checkPromoExpiry();
             const nowDate = todayIsoDate();
             if (nowDate !== lastKnownDate) {
                 lastKnownDate = nowDate;
